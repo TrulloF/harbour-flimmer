@@ -1,0 +1,19 @@
+# Build artifacts
+Makefile
+*.o
+moc_*.cpp
+qrc_*.cpp
+harbour-flimmer
+RPMS/
+documentation.list
+translations/*.qm
+
+# third-party source tarballs (downloaded, see README)
+3rdparty/tarballs/
+
+# Qt Creator
+*.pro.user
+*.pro.user.*
+
+# Claude Code
+.claude/

@@ -1,0 +1,128 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+
+Dialog {
+    id: dialog
+
+    // existing entry to edit, or null for a new one
+    property var server: null
+    // password: in = stored one, out = entered one (kept out of `result`,
+    // which is saved in the settings)
+    property string password
+    property var result: null
+
+    readonly property var schemes: ["ftp", "sftp"]
+
+    allowedOrientations: Orientation.All
+    canAccept: hostField.text.trim().length > 0
+
+    onAccepted: {
+        result = {
+            name: nameField.text.trim(),
+            scheme: schemes[schemeBox.currentIndex],
+            host: hostField.text.trim(),
+            port: parseInt(portField.text) || 0,
+            user: userField.text.trim(),
+            path: pathField.text.trim() || "/"
+        }
+        password = passwordField.text
+    }
+
+    SilicaFlickable {
+        anchors.fill: parent
+        contentHeight: column.height + Theme.paddingLarge
+
+        Column {
+            id: column
+            width: parent.width
+
+            DialogHeader {
+                title: dialog.server ? qsTr("Server bearbeiten") : qsTr("Server hinzufügen")
+                acceptText: qsTr("Speichern")
+            }
+
+            ComboBox {
+                id: schemeBox
+                label: qsTr("Protokoll")
+                currentIndex: dialog.server ? Math.max(0, dialog.schemes.indexOf(dialog.server.scheme)) : 0
+                menu: ContextMenu {
+                    MenuItem { text: "FTP" }
+                    MenuItem { text: "SFTP (SSH)" }
+                }
+            }
+
+            TextField {
+                id: nameField
+                width: parent.width
+                label: qsTr("Name (optional)")
+                text: dialog.server ? dialog.server.name || "" : ""
+                EnterKey.iconSource: "image://theme/icon-m-enter-next"
+                EnterKey.onClicked: hostField.focus = true
+            }
+
+            TextField {
+                id: hostField
+                width: parent.width
+                label: qsTr("Server")
+                placeholderText: "192.168.1.10"
+                text: dialog.server ? dialog.server.host : ""
+                inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                EnterKey.iconSource: "image://theme/icon-m-enter-next"
+                EnterKey.onClicked: portField.focus = true
+            }
+
+            TextField {
+                id: portField
+                width: parent.width
+                label: qsTr("Port")
+                placeholderText: schemeBox.currentIndex === 1 ? "22" : "21"
+                text: dialog.server && dialog.server.port > 0 ? String(dialog.server.port) : ""
+                inputMethodHints: Qt.ImhDigitsOnly
+                validator: IntValidator { bottom: 1; top: 65535 }
+                EnterKey.iconSource: "image://theme/icon-m-enter-next"
+                EnterKey.onClicked: userField.focus = true
+            }
+
+            TextField {
+                id: userField
+                width: parent.width
+                label: qsTr("Benutzer")
+                placeholderText: schemeBox.currentIndex === 0 ? qsTr("leer für anonym") : ""
+                text: dialog.server ? dialog.server.user || "" : ""
+                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                EnterKey.iconSource: "image://theme/icon-m-enter-next"
+                EnterKey.onClicked: passwordField.focus = true
+            }
+
+            PasswordField {
+                id: passwordField
+                width: parent.width
+                label: qsTr("Passwort")
+                text: dialog.password
+                EnterKey.iconSource: "image://theme/icon-m-enter-next"
+                EnterKey.onClicked: pathField.focus = true
+            }
+
+            TextField {
+                id: pathField
+                width: parent.width
+                label: qsTr("Startordner")
+                placeholderText: "/"
+                text: dialog.server ? dialog.server.path || "/" : "/"
+                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                EnterKey.iconSource: "image://theme/icon-m-enter-accept"
+                EnterKey.enabled: dialog.canAccept
+                EnterKey.onClicked: dialog.accept()
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryHighlightColor
+                text: qsTr("Das Passwort wird verschlüsselt in Sailfish Secrets gespeichert und ist an die Gerätesperre gebunden. SFTP prüft den Host-Schlüssel des Servers nicht.")
+            }
+        }
+    }
+}

@@ -1,0 +1,449 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+import Nemo.KeepAlive 1.2
+import harbour.flimmer 1.0
+import "../components/Util.js" as Util
+
+Page {
+    id: page
+
+    property string url
+    property var playlist: [url]
+    property var subtitleMap: ({})
+    property int playlistIndex: 0
+    property bool controlsVisible: true
+    property string errorText
+    readonly property bool hasPrevious: playlistIndex > 0
+    readonly property bool hasNext: playlistIndex + 1 < playlist.length
+
+    allowedOrientations: Orientation.All
+    // Black background also behind the camera cutout
+    cutoutMode: CutoutMode.FullScreen
+    backNavigation: controlsVisible
+    showNavigationIndicator: controlsVisible
+
+    function showControls() {
+        controlsVisible = true
+        hideTimer.restart()
+    }
+
+    function playIndex(i) {
+        if (i < 0 || i >= playlist.length)
+            return
+        playlistIndex = i
+        url = playlist[i]
+        errorText = ""
+        appWindow.addRecent(url, "")
+        player.load(url)
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: "black"
+    }
+
+    MpvPlayer {
+        id: player
+        anchors.fill: parent
+
+        onFileLoaded: {
+            page.errorText = ""
+            var subs = page.subtitleMap[page.url]
+            if (subs) {
+                for (var i = 0; i < subs.length; i++)
+                    player.command(["sub-add", subs[i], "auto"])
+            }
+        }
+        onMediaTitleChanged: if (mediaTitle) appWindow.setRecentTitle(page.url, mediaTitle)
+        onErrorOccurred: {
+            page.errorText = message
+            page.showControls()
+        }
+        onEndReached: {
+            if (appWindow.settings.autoNext && page.hasNext)
+                page.playIndex(page.playlistIndex + 1)
+            else
+                page.showControls()
+        }
+    }
+
+    Component.onCompleted: {
+        appWindow.player = player
+        player.subScale = appWindow.settings.subScale
+        player.setOption("vd-lavc-skiploopfilter", appWindow.settings.fastDecoding ? "nonref" : "default")
+        player.setOption("vd-lavc-fast", appWindow.settings.fastDecoding)
+        playIndex(Math.max(0, playlist.indexOf(url)))
+    }
+    Component.onDestruction: {
+        if (appWindow.player === player)
+            appWindow.player = null
+    }
+
+    DisplayBlanking {
+        preventBlanking: player.loaded && !player.paused && Qt.application.active
+    }
+
+    Connections {
+        target: Qt.application
+        onActiveChanged: {
+            if (!Qt.application.active && appWindow.settings.pauseInBackground && player.loaded)
+                player.paused = true
+        }
+    }
+
+    Timer {
+        id: hideTimer
+        interval: 3500
+        running: page.controlsVisible && player.loaded && !player.paused && !seekSlider.down
+        onTriggered: page.controlsVisible = false
+    }
+
+    // ------------------------------------------------------------ gestures
+
+    MouseArea {
+        id: gestures
+        anchors.fill: parent
+
+        property int seekSum: 0
+        property bool doubleTapped: false
+
+        // Single tap toggles the controls; double tap left/right seeks,
+        // double tap in the middle toggles pause. Further taps on the same
+        // side keep seeking.
+        onClicked: {
+            if (tapTimer.running) {
+                tapTimer.restart()
+                handleDoubleTap(mouse.x)
+            } else {
+                seekSum = 0
+                doubleTapped = false
+                tapTimer.start()
+            }
+        }
+
+        function handleDoubleTap(x) {
+            doubleTapped = true
+            var third = width / 3
+            var step = appWindow.settings.seekStep
+            if (x < third) {
+                seekSum -= step
+                player.seekRelative(-step)
+            } else if (x > 2 * third) {
+                seekSum += step
+                player.seekRelative(step)
+            } else {
+                player.togglePause()
+                return
+            }
+            seekIndicator.show(seekSum, x < third)
+        }
+
+        Timer {
+            id: tapTimer
+            interval: 300
+            onTriggered: {
+                if (!gestures.doubleTapped) {
+                    if (page.controlsVisible)
+                        page.controlsVisible = false
+                    else
+                        page.showControls()
+                }
+            }
+        }
+    }
+
+    Label {
+        id: seekIndicator
+        property bool atLeft
+        function show(sum, isLeft) {
+            atLeft = isLeft
+            text = (sum > 0 ? "+" : "−") + Math.abs(sum) + " s"
+            opacity = 1
+            fadeTimer.restart()
+        }
+        anchors {
+            verticalCenter: parent.verticalCenter
+            horizontalCenter: parent.horizontalCenter
+            horizontalCenterOffset: (atLeft ? -1 : 1) * page.width / 3
+        }
+        opacity: 0
+        visible: opacity > 0
+        font.pixelSize: Theme.fontSizeHuge
+        font.bold: true
+        color: "white"
+        style: Text.Outline
+        styleColor: "black"
+        Behavior on opacity { FadeAnimation { } }
+        Timer {
+            id: fadeTimer
+            interval: 700
+            onTriggered: seekIndicator.opacity = 0
+        }
+    }
+
+    BusyIndicator {
+        anchors.centerIn: parent
+        size: BusyIndicatorSize.Large
+        running: !page.errorText && (player.buffering || !player.loaded || (player.seeking && player.paused))
+    }
+
+    Label {
+        anchors {
+            top: parent.verticalCenter
+            topMargin: Theme.itemSizeLarge
+            horizontalCenter: parent.horizontalCenter
+        }
+        visible: player.buffering && player.bufferingPercent > 0
+        text: qsTr("Puffern … %1 %").arg(player.bufferingPercent)
+        color: "white"
+        font.pixelSize: Theme.fontSizeSmall
+    }
+
+    Column {
+        anchors.centerIn: parent
+        width: parent.width - 2 * Theme.horizontalPageMargin
+        visible: page.errorText.length > 0
+        spacing: Theme.paddingMedium
+        Label {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            font.pixelSize: Theme.fontSizeLarge
+            color: Theme.highlightColor
+            text: qsTr("Wiedergabe nicht möglich")
+        }
+        Label {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            color: Theme.secondaryHighlightColor
+            text: page.errorText
+        }
+    }
+
+    // ------------------------------------------------------------ controls
+
+    Item {
+        id: controls
+        anchors {
+            fill: parent
+            // keep the controls clear of the camera cutout
+            topMargin: page.isPortrait ? Screen.topCutout.height : 0
+            leftMargin: page.isLandscape ? Screen.topCutout.height : 0
+            rightMargin: page.isLandscape ? Screen.topCutout.height : 0
+        }
+        opacity: page.controlsVisible ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { FadeAnimator { duration: 200 } }
+
+        // top: title and stream info
+        Rectangle {
+            anchors { left: parent.left; right: parent.right; top: parent.top }
+            height: titleColumn.height + 2 * Theme.paddingLarge
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.75) }
+                GradientStop { position: 1; color: "transparent" }
+            }
+            Column {
+                id: titleColumn
+                anchors {
+                    left: parent.left; right: parent.right; top: parent.top
+                    margins: Theme.horizontalPageMargin
+                    topMargin: Theme.paddingLarge
+                }
+                Label {
+                    width: parent.width
+                    text: player.mediaTitle || Util.fileName(page.url)
+                    color: "white"
+                    truncationMode: TruncationMode.Fade
+                    font.pixelSize: Theme.fontSizeMedium
+                }
+                Label {
+                    width: parent.width
+                    visible: text.length > 0
+                    color: Theme.rgba("white", 0.7)
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    truncationMode: TruncationMode.Fade
+                    text: {
+                        var parts = []
+                        if (player.videoSize.width > 0)
+                            parts.push(player.videoSize.width + "×" + player.videoSize.height)
+                        if (player.videoCodec)
+                            parts.push(player.videoCodec)
+                        if (player.audioCodec)
+                            parts.push(player.audioCodec)
+                        if (page.playlist.length > 1)
+                            parts.push((page.playlistIndex + 1) + "/" + page.playlist.length)
+                        return parts.join(" · ")
+                    }
+                }
+            }
+        }
+
+        // center: transport
+        Row {
+            anchors.centerIn: parent
+            spacing: Theme.paddingLarge * 2
+            visible: player.loaded
+
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                icon.source: "image://theme/icon-m-10s-back"
+                icon.color: "white"
+                onClicked: { player.seekRelative(-10); page.showControls() }
+            }
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                icon.source: player.paused || player.eof ? "image://theme/icon-l-play" : "image://theme/icon-l-pause"
+                icon.color: "white"
+                onClicked: { player.togglePause(); page.showControls() }
+            }
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                icon.source: "image://theme/icon-m-10s-forward"
+                icon.color: "white"
+                onClicked: { player.seekRelative(10); page.showControls() }
+            }
+        }
+
+        // bottom: seek bar and tools
+        Rectangle {
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            height: bottomColumn.height + Theme.paddingLarge
+            gradient: Gradient {
+                GradientStop { position: 0; color: "transparent" }
+                GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.75) }
+            }
+
+            Column {
+                id: bottomColumn
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: Theme.paddingMedium }
+
+                Item {
+                    width: parent.width
+                    height: seekSlider.height
+
+                    Label {
+                        id: posLabel
+                        anchors { left: parent.left; leftMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
+                        text: Util.formatTime(seekSlider.down ? seekSlider.value : player.position)
+                        color: "white"
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                    }
+                    Slider {
+                        id: seekSlider
+                        anchors {
+                            left: posLabel.right; right: durLabel.left
+                            verticalCenter: parent.verticalCenter
+                        }
+                        leftMargin: Theme.paddingLarge
+                        rightMargin: Theme.paddingLarge
+                        minimumValue: 0
+                        maximumValue: Math.max(1, player.duration)
+                        enabled: player.seekable && player.duration > 0
+                        opacity: enabled ? 1 : 0.4
+                        handleVisible: down
+                        color: "white"
+                        backgroundColor: Theme.rgba("white", 0.3)
+
+                        // Fast keyframe seeks while dragging, exact on release.
+                        property double lastSeek: 0
+                        onValueChanged: {
+                            if (down && Date.now() - lastSeek > 250) {
+                                lastSeek = Date.now()
+                                player.seek(value, true)
+                            }
+                        }
+                        onDownChanged: {
+                            if (!down)
+                                player.seek(value, false)
+                            page.showControls()
+                        }
+                        Binding {
+                            target: seekSlider
+                            property: "value"
+                            value: player.position
+                            when: !seekSlider.down
+                        }
+                    }
+                    Label {
+                        id: durLabel
+                        anchors { right: parent.right; rightMargin: Theme.horizontalPageMargin; verticalCenter: parent.verticalCenter }
+                        text: player.duration > 0 ? Util.formatTime(player.duration) : "--:--"
+                        color: "white"
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                    }
+                }
+
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: Theme.paddingLarge
+
+                    IconButton {
+                        icon.source: "image://theme/icon-m-previous"
+                        icon.color: "white"
+                        visible: page.playlist.length > 1
+                        enabled: page.hasPrevious
+                        onClicked: page.playIndex(page.playlistIndex - 1)
+                    }
+                    IconButton {
+                        icon.source: "image://theme/icon-m-speaker"
+                        icon.color: "white"
+                        onClicked: pageStack.push(Qt.resolvedUrl("TracksPage.qml"), { player: player })
+                    }
+                    IconButton {
+                        id: fillButton
+                        icon.source: "image://theme/icon-m-scale"
+                        icon.color: "white"
+                        onClicked: {
+                            player.fillMode = (player.fillMode + 1) % 3
+                            fillHint.show()
+                            page.showControls()
+                        }
+                    }
+                    IconButton {
+                        icon.source: "image://theme/icon-m-media"
+                        icon.color: "white"
+                        visible: player.chapters.length > 0
+                        onClicked: pageStack.push(Qt.resolvedUrl("ChaptersPage.qml"), { player: player })
+                    }
+                    IconButton {
+                        icon.source: "image://theme/icon-m-next"
+                        icon.color: "white"
+                        visible: page.playlist.length > 1
+                        enabled: page.hasNext
+                        onClicked: page.playIndex(page.playlistIndex + 1)
+                    }
+                }
+            }
+        }
+    }
+
+    Label {
+        id: fillHint
+        function show() {
+            opacity = 1
+            fillHintTimer.restart()
+        }
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            top: parent.top
+            topMargin: parent.height / 4
+        }
+        opacity: 0
+        visible: opacity > 0
+        color: "white"
+        style: Text.Outline
+        styleColor: "black"
+        font.pixelSize: Theme.fontSizeLarge
+        text: player.fillMode === MpvPlayer.Crop ? qsTr("Ausfüllen")
+            : player.fillMode === MpvPlayer.Stretch ? qsTr("Strecken")
+            : qsTr("Einpassen")
+        Behavior on opacity { FadeAnimation { } }
+        Timer {
+            id: fillHintTimer
+            interval: 1200
+            onTriggered: fillHint.opacity = 0
+        }
+    }
+}

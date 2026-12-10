@@ -1,0 +1,115 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+import harbour.flimmer 1.0
+import "../components/Util.js" as Util
+
+Page {
+    id: page
+
+    property string title
+    property string url
+
+    allowedOrientations: Orientation.All
+
+    RemoteBrowser {
+        id: browser
+        showAllFiles: appWindow.settings.showAllFiles
+    }
+
+    Component.onCompleted: browser.open(url)
+
+    SilicaListView {
+        id: listView
+        anchors.fill: parent
+        model: browser
+
+        header: PageHeader {
+            title: page.title
+            description: browser.path
+        }
+
+        PullDownMenu {
+            busy: browser.busy
+            MenuItem {
+                text: appWindow.settings.showAllFiles ? qsTr("Nur Medien zeigen") : qsTr("Alle Dateien zeigen")
+                onClicked: appWindow.settings.showAllFiles = !appWindow.settings.showAllFiles
+            }
+            MenuItem {
+                text: qsTr("Alle Videos abspielen")
+                visible: listView.count > 1 && !browser.busy && browser.videoUrls().length > 1
+                onClicked: {
+                    var urls = browser.videoUrls()
+                    appWindow.play(urls[0], urls, browser.subtitleMap())
+                }
+            }
+            MenuItem {
+                text: qsTr("Neu laden")
+                onClicked: browser.reload()
+            }
+        }
+
+        BusyIndicator {
+            anchors.centerIn: parent
+            size: BusyIndicatorSize.Large
+            running: browser.busy && listView.count === 0
+        }
+
+        ViewPlaceholder {
+            enabled: !browser.busy && listView.count === 0
+            text: browser.error ? qsTr("Ordner kann nicht geöffnet werden") : qsTr("Keine Mediendateien")
+            hintText: browser.error
+        }
+
+        delegate: ListItem {
+            id: item
+            contentHeight: Theme.itemSizeSmall
+            enabled: model.isDir || model.kind === "video" || model.kind === "audio"
+
+            onClicked: {
+                if (model.isDir) {
+                    pageStack.push(Qt.resolvedUrl("BrowserPage.qml"), { title: page.title, url: model.url })
+                } else {
+                    appWindow.play(model.url, browser.videoUrls(), browser.subtitleMap())
+                }
+            }
+
+            Icon {
+                id: icon
+                anchors {
+                    left: parent.left; leftMargin: Theme.horizontalPageMargin
+                    verticalCenter: parent.verticalCenter
+                }
+                source: model.isDir ? "image://theme/icon-m-file-folder"
+                      : model.kind === "video" ? "image://theme/icon-m-file-video"
+                      : model.kind === "audio" ? "image://theme/icon-m-file-audio"
+                      : model.kind === "subtitle" ? "image://theme/icon-m-note"
+                      : "image://theme/icon-m-document"
+                highlighted: item.highlighted
+                opacity: item.enabled ? 1 : Theme.opacityLow
+            }
+            Label {
+                anchors {
+                    left: icon.right; leftMargin: Theme.paddingMedium
+                    right: sizeLabel.left; rightMargin: Theme.paddingMedium
+                    verticalCenter: parent.verticalCenter
+                }
+                text: model.name
+                truncationMode: TruncationMode.Fade
+                color: item.highlighted ? Theme.highlightColor
+                     : item.enabled ? Theme.primaryColor : Theme.secondaryColor
+            }
+            Label {
+                id: sizeLabel
+                anchors {
+                    right: parent.right; rightMargin: Theme.horizontalPageMargin
+                    verticalCenter: parent.verticalCenter
+                }
+                text: model.isDir ? "" : Util.formatSize(model.size)
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
+            }
+        }
+
+        VerticalScrollDecorator { }
+    }
+}

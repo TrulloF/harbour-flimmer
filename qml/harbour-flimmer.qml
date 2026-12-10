@@ -1,0 +1,182 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+import Nemo.Configuration 1.0
+import "pages"
+import "components/Util.js" as Util
+
+ApplicationWindow {
+    id: appWindow
+
+    // MpvPlayer of the open player page (for the cover), or null
+    property var player: null
+    property alias settings: settings
+
+    initialPage: Component { MainPage { } }
+    cover: Qt.resolvedUrl("cover/CoverPage.qml")
+    allowedOrientations: defaultAllowedOrientations
+
+    ConfigurationGroup {
+        id: settings
+        path: "/apps/harbour-flimmer"
+
+        property bool pauseInBackground: true
+        property bool fastDecoding: false
+        property bool autoNext: true
+        property int seekStep: 10
+        property real subScale: 1.0
+        property bool showAllFiles: false
+        // JSON: [{url, title, time}]; URLs never contain passwords
+        property string recent: "[]"
+        // JSON: [{name, scheme, host, port, user, path}]; passwords are in
+        // Sailfish Secrets under Util.serverKey(server)
+        property string servers: "[]"
+    }
+
+    // ---- passwords (Sailfish Secrets) -------------------------------------
+
+    function loadPassword(key) {
+        return key ? secrets.load(secrets.nameFor(key)) : ""
+    }
+
+    // Stores password for key; reports failures, never falls back to plain text.
+    function storePassword(key, password) {
+        if (!key)
+            return true
+        var name = secrets.nameFor(key)
+        if (!password)
+            return secrets.remove(name)
+        if (secrets.load(name) === password)
+            return true
+        if (secrets.store(name, password))
+            return true
+        Notices.show(qsTr("Passwort konnte nicht verschlüsselt gespeichert werden: %1").arg(secrets.lastError()),
+                     Notice.Long, Notice.Center)
+        return false
+    }
+
+    function removePassword(key) {
+        if (key)
+            secrets.remove(secrets.nameFor(key))
+    }
+
+    // Moves the password of url into Secrets and returns url without it.
+    function stripPassword(url) {
+        var c = Util.splitCredentials(url)
+        if (c.password)
+            storePassword(c.key, c.password)
+        return c.base
+    }
+
+    // Puts the stored password back into a URL that has a user but no password.
+    function completeUrl(url) {
+        var c = Util.splitCredentials(url)
+        if (!c.key || c.password)
+            return url
+        return Util.withPassword(url, loadPassword(c.key))
+    }
+
+    // One-time move of passwords saved in plain text by version 0.1.0.
+    function migratePasswords() {
+        var servers = serverList()
+        var changed = false
+        for (var i = 0; i < servers.length; i++) {
+            if (servers[i].password !== undefined) {
+                if (servers[i].password && !storePassword(Util.serverKey(servers[i]), servers[i].password))
+                    continue // keep it until it can be stored safely
+                delete servers[i].password
+                changed = true
+            }
+        }
+        if (changed)
+            saveServers(servers)
+
+        var recent = recentList()
+        changed = false
+        for (var j = 0; j < recent.length; j++) {
+            var stripped = stripPassword(recent[j].url)
+            if (stripped !== recent[j].url) {
+                recent[j].url = stripped
+                changed = true
+            }
+        }
+        if (changed)
+            settings.recent = JSON.stringify(recent)
+    }
+
+    function parseJson(text) {
+        try {
+            var v = JSON.parse(text)
+            return Array.isArray(v) ? v : []
+        } catch (e) {
+            return []
+        }
+    }
+
+    function recentList() { return parseJson(settings.recent) }
+
+    function addRecent(url, title) {
+        url = stripPassword(url)
+        var old = recentList()
+        var keepTitle = ""
+        var list = old.filter(function (e) {
+            if (e.url === url) keepTitle = e.title
+            return e.url !== url
+        })
+        list.unshift({ url: url, title: title || keepTitle || "", time: Date.now() })
+        settings.recent = JSON.stringify(list.slice(0, 40))
+    }
+
+    function setRecentTitle(url, title) {
+        url = Util.splitCredentials(url).base
+        var list = recentList()
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].url === url && list[i].title !== title) {
+                list[i].title = title
+                settings.recent = JSON.stringify(list)
+                return
+            }
+        }
+    }
+
+    function removeRecent(url) {
+        settings.recent = JSON.stringify(recentList().filter(function (e) { return e.url !== url }))
+    }
+
+    function serverList() { return parseJson(settings.servers) }
+    function saveServers(list) { settings.servers = JSON.stringify(list) }
+
+    // url: what to play; playlist: optional list of URLs it belongs to;
+    // subtitles: optional {videoUrl: [subtitleUrl, ...]}
+    function play(url, playlist, subtitles) {
+        pageStack.push(Qt.resolvedUrl("pages/PlayerPage.qml"), {
+                           url: url,
+                           playlist: playlist && playlist.length ? playlist : [url],
+                           subtitleMap: subtitles || {}
+                       })
+    }
+
+    // Same as play(), but waits until page transitions (closing dialogs and
+    // pickers) are finished, since the page stack refuses pushes meanwhile.
+    property var _pendingPlay: null
+    function playLater(url, playlist, subtitles) {
+        _pendingPlay = { url: url, playlist: playlist, subtitles: subtitles }
+    }
+    Timer {
+        interval: 50
+        repeat: true
+        running: appWindow._pendingPlay !== null
+        onTriggered: {
+            if (!pageStack.busy) {
+                var p = appWindow._pendingPlay
+                appWindow._pendingPlay = null
+                appWindow.play(p.url, p.playlist, p.subtitles)
+            }
+        }
+    }
+
+    Component.onCompleted: {
+        migratePasswords()
+        if (startUrl)
+            playLater(startUrl)
+    }
+}

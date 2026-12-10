@@ -1,0 +1,66 @@
+#ifdef QT_QML_DEBUG
+#include <QtQuick>
+#endif
+
+#include <sailfishapp.h>
+#include <QDir>
+#include <QGuiApplication>
+#include <QQmlContext>
+#include <QQuickView>
+#include <QUrl>
+#include <QtQml>
+
+#include <clocale>
+
+extern "C" {
+#include <libavformat/avformat.h>
+}
+
+#include "mpvobject.h"
+#include "remotebrowser.h"
+#include "secretstore.h"
+
+Q_DECL_EXPORT int main(int argc, char *argv[])
+{
+    // Classify our PulseAudio stream as media playback, so Sailfish's audio
+    // policy routes it like other players and the volume keys control it.
+    qputenv("PULSE_PROP_media.role", "x-maemo");
+
+    QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
+    app->setOrganizationName(QStringLiteral("org.tplabs"));
+    app->setApplicationName(QStringLiteral("harbour-flimmer"));
+
+    // libmpv requires the C locale for numbers; Qt sets the user's locale.
+    std::setlocale(LC_NUMERIC, "C");
+    avformat_network_init();
+
+    qmlRegisterType<MpvObject>("harbour.flimmer", 1, 0, "MpvPlayer");
+    qmlRegisterType<RemoteBrowser>("harbour.flimmer", 1, 0, "RemoteBrowser");
+
+    // File or URL given on the command line ("Open with" from other apps).
+    QString startUrl;
+    const QStringList args = app->arguments();
+    for (int i = 1; i < args.size(); ++i) {
+        const QString &a = args.at(i);
+        if (a.startsWith('-'))
+            continue;
+        if (a.contains(QLatin1String("://")))
+            startUrl = a.startsWith(QLatin1String("file://")) ? QUrl(a).toLocalFile() : a;
+        else
+            startUrl = QDir::current().absoluteFilePath(a);
+        break;
+    }
+
+    SecretStore secrets; // declared before the view, so it outlives the QML engine
+    QScopedPointer<QQuickView> view(SailfishApp::createView());
+    // Keep the GL context and scene graph while in the background, otherwise
+    // the mpv render context would be torn down and video would stop.
+    view->setPersistentOpenGLContext(true);
+    view->setPersistentSceneGraph(true);
+    view->rootContext()->setContextProperty(QStringLiteral("startUrl"), startUrl);
+    view->rootContext()->setContextProperty(QStringLiteral("secrets"), &secrets);
+    view->setSource(SailfishApp::pathToMainQml());
+    view->showFullScreen();
+
+    return app->exec();
+}

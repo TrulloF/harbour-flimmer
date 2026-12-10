@@ -1,0 +1,79 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+
+Page {
+    id: page
+
+    allowedOrientations: Orientation.All
+
+    SilicaFlickable {
+        anchors.fill: parent
+        contentHeight: column.height + Theme.paddingLarge
+
+        Column {
+            id: column
+            width: parent.width
+
+            PageHeader { title: qsTr("Einstellungen") }
+
+            SectionHeader { text: qsTr("Wiedergabe") }
+
+            TextSwitch {
+                text: qsTr("Im Hintergrund anhalten")
+                description: qsTr("Pausiert, wenn die App verlassen oder das Gerät gesperrt wird. Aus: der Ton läuft weiter.")
+                checked: appWindow.settings.pauseInBackground
+                onCheckedChanged: appWindow.settings.pauseInBackground = checked
+            }
+
+            TextSwitch {
+                text: qsTr("Nächstes Video automatisch")
+                description: qsTr("Spielt in einem Ordner nach dem Ende die nächste Datei ab.")
+                checked: appWindow.settings.autoNext
+                onCheckedChanged: appWindow.settings.autoNext = checked
+            }
+
+            Slider {
+                width: parent.width
+                label: qsTr("Sprungweite beim Doppeltippen")
+                minimumValue: 5
+                maximumValue: 60
+                stepSize: 5
+                value: appWindow.settings.seekStep
+                valueText: value + " s"
+                onReleased: appWindow.settings.seekStep = value
+            }
+
+            SectionHeader { text: qsTr("Leistung") }
+
+            TextSwitch {
+                text: qsTr("Schnelles Dekodieren")
+                description: qsTr("Spart Rechenzeit bei HEVC und hohen Auflösungen auf Kosten der Bildqualität (Deblocking-Filter teilweise aus). Gilt ab dem nächsten Video.")
+                checked: appWindow.settings.fastDecoding
+                onCheckedChanged: appWindow.settings.fastDecoding = checked
+            }
+
+            SectionHeader { text: qsTr("Verlauf") }
+
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Verlauf löschen")
+                enabled: appWindow.settings.recent !== "[]"
+                onClicked: Remorse.popupAction(page, qsTr("Verlauf gelöscht"), function () {
+                    appWindow.settings.recent = "[]"
+                })
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                topPadding: Theme.paddingLarge
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryHighlightColor
+                text: qsTr("Flimmer verwendet libmpv und eine eigene FFmpeg-Version mit allen Decodern.")
+            }
+        }
+
+        VerticalScrollDecorator { }
+    }
+}

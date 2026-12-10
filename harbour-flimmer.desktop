@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=harbour-flimmer
+Exec=harbour-flimmer %U
+Name=Flimmer
+Name[de]=Flimmer
+Comment=Video player
+Comment[de]=Videoplayer
+MimeType=video/x-matroska;video/mp4;video/x-msvideo;video/quicktime;video/webm;video/x-ms-wmv;video/x-flv;video/mpeg;video/mp2t;video/ogg;video/3gpp;video/x-m4v;application/vnd.rn-realmedia;audio/x-matroska;x-scheme-handler/rtsp;x-scheme-handler/sftp;x-scheme-handler/ftp;
+
+# added for SailJail
+X-Desktop-File-Install-Version=0.26
+
+[X-Sailjail]
+OrganizationName=org.tplabs
+ApplicationName=harbour-flimmer
+Permissions=Audio;Internet;MediaIndexing;PublicDir;UserDirs;RemovableMedia;Secrets
