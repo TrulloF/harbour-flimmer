@@ -123,7 +123,8 @@ function buildUrl(server) {
         url += "@"
     }
     var host = String(server.host).trim()
-    url += host.indexOf(":") >= 0 && host.charAt(0) !== "[" ? "[" + host + "]" : host
+    // bare IPv6 addresses (two or more colons) need brackets
+    url += host.split(":").length > 2 && host.charAt(0) !== "[" ? "[" + host + "]" : host
     if (server.port > 0)
         url += ":" + server.port
     var path = String(server.path || "/").trim()
@@ -172,6 +173,49 @@ function withPassword(url, password) {
     var i = c.base.indexOf("://") + 3
     var at = c.base.indexOf("@", i)
     return c.base.substring(0, at) + ":" + encodeURIComponent(password) + c.base.substring(at)
+}
+
+// Takes apart what was typed into the server field, which may be a whole
+// address like "ftp://user@host:2121/path" or "host:2121".
+// Returns the parts that were found; host is always set.
+function parseHostInput(text) {
+    var s = String(text).trim()
+    var r = { host: s }
+    var i = s.indexOf("://")
+    if (i > 0) {
+        r.scheme = s.substring(0, i).toLowerCase()
+        s = s.substring(i + 3)
+    }
+    var slash = s.indexOf("/")
+    if (slash >= 0) {
+        if (slash < s.length - 1)
+            r.path = s.substring(slash)
+        s = s.substring(0, slash)
+    }
+    var at = s.lastIndexOf("@")
+    if (at >= 0) {
+        var cred = s.substring(0, at)
+        var colon = cred.indexOf(":")
+        try {
+            r.user = decodeURIComponent(colon < 0 ? cred : cred.substring(0, colon))
+        } catch (e) {
+            r.user = colon < 0 ? cred : cred.substring(0, colon)
+        }
+        s = s.substring(at + 1)
+    }
+    var m = s.match(/^\[([^\]]+)\](?::(\d+))?$/) // [IPv6]:port
+    if (m) {
+        s = m[1]
+        if (m[2])
+            r.port = parseInt(m[2])
+    } else if (s.split(":").length === 2) {     // host:port
+        var p = s.substring(s.indexOf(":") + 1)
+        s = s.substring(0, s.indexOf(":"))
+        if (/^\d+$/.test(p))
+            r.port = parseInt(p)
+    }
+    r.host = s
+    return r
 }
 
 // credential key of a saved server (see splitCredentials)

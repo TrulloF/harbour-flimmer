@@ -80,6 +80,28 @@ ApplicationWindow {
         var servers = serverList()
         var changed = false
         for (var i = 0; i < servers.length; i++) {
+            // 0.1.4 saved "host:port" typed into the server field as the host,
+            // and keyed its password as "scheme://user@[host:port]"
+            var host = String(servers[i].host)
+            if (host.split(":").length === 2 && host.charAt(0) !== "[") {
+                var oldKey = servers[i].user
+                        ? Util.splitCredentials(servers[i].scheme + "://" + encodeURIComponent(servers[i].user)
+                                                + "@[" + host + "]" + (servers[i].port > 0 ? ":" + servers[i].port : "")
+                                                + "/").key
+                        : ""
+                var parsed = Util.parseHostInput(host)
+                var fixed = JSON.parse(JSON.stringify(servers[i]))
+                fixed.host = parsed.host
+                if (!(fixed.port > 0) && parsed.port)
+                    fixed.port = parsed.port
+                var pw = oldKey ? loadPassword(oldKey) : ""
+                if (pw && !storePassword(Util.serverKey(fixed), pw))
+                    continue // try again next start
+                if (pw)
+                    removePassword(oldKey)
+                servers[i] = fixed
+                changed = true
+            }
             if (servers[i].password !== undefined) {
                 if (servers[i].password && !storePassword(Util.serverKey(servers[i]), servers[i].password))
                     continue // keep it until it can be stored safely

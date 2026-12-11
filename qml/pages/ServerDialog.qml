@@ -1,5 +1,6 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import "../components/Util.js" as Util
 
 Dialog {
     id: dialog
@@ -14,16 +15,22 @@ Dialog {
     readonly property var schemes: ["ftp", "sftp"]
 
     allowedOrientations: Orientation.All
-    canAccept: hostField.text.trim().length > 0
+    canAccept: Util.parseHostInput(hostField.text).host.length > 0
 
     onAccepted: {
+        // the server field may hold a whole address ("host:port", "ftp://user@host/dir");
+        // what the dedicated fields say wins over what is found there
+        var parsed = Util.parseHostInput(hostField.text)
+        var scheme = schemes[schemeBox.currentIndex]
+        if (parsed.scheme && schemes.indexOf(parsed.scheme) >= 0 && scheme === "ftp")
+            scheme = parsed.scheme
         result = {
             name: nameField.text.trim(),
-            scheme: schemes[schemeBox.currentIndex],
-            host: hostField.text.trim(),
-            port: parseInt(portField.text) || 0,
-            user: userField.text.trim(),
-            path: pathField.text.trim() || "/"
+            scheme: scheme,
+            host: parsed.host,
+            port: parseInt(portField.text) || parsed.port || 0,
+            user: userField.text.trim() || parsed.user || "",
+            path: pathField.text.trim() || parsed.path || "/"
         }
         password = passwordField.text
     }
