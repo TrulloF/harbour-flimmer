@@ -43,6 +43,15 @@ Page {
                 onReleased: appWindow.settings.seekStep = value
             }
 
+            SectionHeader { text: qsTr("Ansicht") }
+
+            TextSwitch {
+                text: qsTr("Videos als Liste")
+                description: qsTr("Zeigt die Videos der Medienbibliothek wie ein Dateimanager: ohne Vorschaubilder, sortierbar nach Datum, Name, Größe oder Ordner.")
+                checked: appWindow.settings.videoList
+                onCheckedChanged: appWindow.settings.videoList = checked
+            }
+
             SectionHeader { text: qsTr("Leistung") }
 
             TextSwitch {

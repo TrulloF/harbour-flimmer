@@ -61,7 +61,7 @@
     </message>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="61"/>
-        <location filename="../qml/pages/MainPage.qml" line="91"/>
+        <location filename="../qml/pages/MainPage.qml" line="92"/>
         <source>Adresse öffnen</source>
         <translation type="unfinished"></translation>
     </message>
@@ -76,37 +76,37 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="79"/>
+        <location filename="../qml/pages/MainPage.qml" line="80"/>
         <source>Dateien</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="80"/>
+        <location filename="../qml/pages/MainPage.qml" line="81"/>
         <source>Alle Ordner und Speicherkarte</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="85"/>
+        <location filename="../qml/pages/MainPage.qml" line="86"/>
         <source>Netzwerk</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="86"/>
+        <location filename="../qml/pages/MainPage.qml" line="87"/>
         <source>FTP- und SFTP-Server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="92"/>
+        <location filename="../qml/pages/MainPage.qml" line="93"/>
         <source>HTTP, HLS, FTP, SFTP, RTSP …</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="97"/>
+        <location filename="../qml/pages/MainPage.qml" line="98"/>
         <source>Zuletzt abgespielt</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="107"/>
+        <location filename="../qml/pages/MainPage.qml" line="108"/>
         <source>Aus Verlauf entfernen</source>
         <translation type="unfinished"></translation>
     </message>
@@ -132,27 +132,27 @@
 <context>
     <name>PlayerPage</name>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="195"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="197"/>
         <source>Puffern … %1 %</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="211"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="213"/>
         <source>Wiedergabe nicht möglich</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="431"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="439"/>
         <source>Ausfüllen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="432"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="440"/>
         <source>Strecken</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="433"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="441"/>
         <source>Einpassen</source>
         <translation type="unfinished"></translation>
     </message>
@@ -160,62 +160,62 @@
 <context>
     <name>ServerDialog</name>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="40"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="47"/>
         <source>Server bearbeiten</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="40"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="47"/>
         <source>Server hinzufügen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="41"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="48"/>
         <source>Speichern</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="46"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="53"/>
         <source>Protokoll</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="57"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="64"/>
         <source>Name (optional)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="66"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="73"/>
         <source>Server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="77"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="84"/>
         <source>Port</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="89"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="96"/>
         <source>Benutzer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="90"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="97"/>
         <source>leer für anonym</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="100"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="107"/>
         <source>Passwort</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="109"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="116"/>
         <source>Startordner</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="124"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="131"/>
         <source>Das Passwort wird verschlüsselt in Sailfish Secrets gespeichert und ist an die Gerätesperre gebunden. SFTP prüft den Host-Schlüssel des Servers nicht.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -292,36 +292,51 @@
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="46"/>
-        <source>Leistung</source>
+        <source>Ansicht</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="49"/>
-        <source>Schnelles Dekodieren</source>
+        <source>Videos als Liste</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="50"/>
-        <source>Spart Rechenzeit bei HEVC und hohen Auflösungen auf Kosten der Bildqualität (Deblocking-Filter teilweise aus). Gilt ab dem nächsten Video.</source>
+        <source>Zeigt die Videos der Medienbibliothek wie ein Dateimanager: ohne Vorschaubilder, sortierbar nach Datum, Name, Größe oder Ordner.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="55"/>
-        <source>Verlauf</source>
+        <source>Leistung</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="58"/>
+        <source>Schnelles Dekodieren</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="59"/>
+        <source>Spart Rechenzeit bei HEVC und hohen Auflösungen auf Kosten der Bildqualität (Deblocking-Filter teilweise aus). Gilt ab dem nächsten Video.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="64"/>
+        <source>Verlauf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="68"/>
         <source>Verlauf löschen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="61"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="70"/>
         <source>Verlauf gelöscht</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="73"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="82"/>
         <source>Flimmer verwendet libmpv und eine eigene FFmpeg-Version mit allen Decodern.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -420,9 +435,75 @@
     </message>
 </context>
 <context>
+    <name>VideoListPage</name>
+    <message>
+        <location filename="../qml/pages/VideoListPage.qml" line="106"/>
+        <source>Suche schließen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VideoListPage.qml" line="106"/>
+        <source>Suchen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VideoListPage.qml" line="114"/>
+        <source>Nach Ordner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VideoListPage.qml" line="119"/>
+        <source>Nach Größe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VideoListPage.qml" line="124"/>
+        <source>Nach Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VideoListPage.qml" line="129"/>
+        <source>Nach Datum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VideoListPage.qml" line="139"/>
+        <source>Videos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/pages/VideoListPage.qml" line="140"/>
+        <source>%n Datei(en)</source>
+        <translation>
+            <numerusform>%n Datei</numerusform>
+            <numerusform>%n Dateien</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VideoListPage.qml" line="147"/>
+        <source>Dateiname</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VideoListPage.qml" line="226"/>
+        <source>Nichts gefunden</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VideoListPage.qml" line="226"/>
+        <source>Keine Videos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/VideoListPage.qml" line="227"/>
+        <source>Die Medienbibliothek kennt noch keine Videos</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>harbour-flimmer</name>
     <message>
-        <location filename="../qml/harbour-flimmer.qml" line="52"/>
+        <location filename="../qml/harbour-flimmer.qml" line="54"/>
         <source>Passwort konnte nicht verschlüsselt gespeichert werden: %1</source>
         <translation type="unfinished"></translation>
     </message>

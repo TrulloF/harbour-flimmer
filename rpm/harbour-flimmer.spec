@@ -1,6 +1,6 @@
 Name:       harbour-flimmer
 Summary:    Lean video player based on libmpv and FFmpeg
-Version:    0.1.5
+Version:    0.1.6
 Release:    1
 Group:      Qt/Qt
 License:    GPLv3
@@ -14,6 +14,7 @@ URL:        https://github.com/TrulloF/harbour-flimmer
 
 Requires:   sailfishsilica-qt5 >= 0.10.9
 Requires:   nemo-qml-plugin-configuration-qt5
+Requires:   qt5-qtdocgallery
 Requires:   libkeepalive
 
 BuildRequires:  pkgconfig(sailfishapp) >= 1.0.2

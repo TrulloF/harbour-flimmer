@@ -72,7 +72,8 @@ Page {
                 icon: "image://theme/icon-m-file-video"
                 text: qsTr("Videos")
                 description: qsTr("Aus der Medienbibliothek")
-                onClicked: pageStack.push(videoPicker)
+                onClicked: appWindow.settings.videoList ? pageStack.push(Qt.resolvedUrl("VideoListPage.qml"))
+                                                     : pageStack.push(videoPicker)
             }
             SourceItem {
                 icon: "image://theme/icon-m-file-folder"

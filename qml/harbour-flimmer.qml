@@ -25,6 +25,8 @@ ApplicationWindow {
         property int seekStep: 10
         property real subScale: 1.0
         property bool showAllFiles: false
+        property bool videoList: false        // list instead of thumbnail grid
+        property string videoSort: "date"    // date, name, size, folder
         // JSON: [{url, title, time}]; URLs never contain passwords
         property string recent: "[]"
         // JSON: [{name, scheme, host, port, user, path}]; passwords are in
