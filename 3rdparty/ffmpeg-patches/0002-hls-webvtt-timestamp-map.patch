@@ -1,0 +1,103 @@
+Subject: avformat/hls: apply WebVTT X-TIMESTAMP-MAP to subtitle segments
+
+Live WebVTT segments count their cue times from 0 and map that to the
+MPEG-TS timeline of the audio/video renditions with
+"X-TIMESTAMP-MAP=MPEGTS:<90 kHz>,LOCAL:<time>" (RFC 8216, 3.5). The WebVTT
+demuxer ignores the line, so without this the cues of live streams (ZDF,
+ARD) are placed at time 0 and never shown. Parse the map from the header
+of each segment and shift the packet timestamps onto the MPEG-TS timeline.
+
+Written for Flimmer/Mattscheibe on top of 0001-hls-webvtt-subtitles.patch.
+
+--- a/libavformat/hls.c
++++ b/libavformat/hls.c
+@@ -173,6 +173,10 @@
+     int n_init_sections;
+     struct segment **init_sections;
+     int is_subtitle; /* Indicates if it's a subtitle playlist */
++    /* WebVTT X-TIMESTAMP-MAP: offset (90 kHz) of the cue times of the current
++     * segment on the MPEG-TS timeline of the audio/video renditions */
++    int64_t sub_ts_offset;
++    int sub_ts_map_pending;
+ };
+ 
+ /*
+@@ -1658,6 +1662,45 @@
+     goto restart;
+ }
+ 
++/* Parses "X-TIMESTAMP-MAP=MPEGTS:<90 kHz>,LOCAL:<hh:mm:ss.ttt>" (either order)
++ * from the header of a WebVTT segment. */
++static void parse_webvtt_timestamp_map(struct playlist *v, const uint8_t *buf, int size)
++{
++    const char *tag = "X-TIMESTAMP-MAP=";
++    const int tag_len = strlen(tag);
++    char line[128];
++    int i, n;
++    int64_t mpegts = -1, local = 0;
++    const char *p;
++
++    for (i = 0; i + tag_len <= size; i++) {
++        if (memcmp(buf + i, tag, tag_len))
++            continue;
++        for (n = 0; n < sizeof(line) - 1 && i + tag_len + n < size; n++) {
++            char ch = buf[i + tag_len + n];
++            if (ch == '\r' || ch == '\n')
++                break;
++            line[n] = ch;
++        }
++        line[n] = 0;
++        if ((p = strstr(line, "MPEGTS:")))
++            mpegts = strtoll(p + 7, NULL, 10);
++        if ((p = strstr(line, "LOCAL:"))) {
++            int hh = 0, mm = 0, ss = 0, ms = 0;
++            if (sscanf(p + 6, "%d:%d:%d.%d", &hh, &mm, &ss, &ms) == 4)
++                local = ((hh * 60LL + mm) * 60 + ss) * 1000 + ms;
++            else if (sscanf(p + 6, "%d:%d.%d", &mm, &ss, &ms) == 3)
++                local = (mm * 60LL + ss) * 1000 + ms;
++        }
++        if (mpegts >= 0) {
++            v->sub_ts_offset = mpegts - local * 90;
++            av_log(v->parent, AV_LOG_DEBUG, "WebVTT X-TIMESTAMP-MAP offset %"PRId64"\n",
++                   v->sub_ts_offset);
++        }
++        return;
++    }
++}
++
+ static int read_data_subtitle_segment(void *opaque, uint8_t *buf, int buf_size)
+ {
+     struct playlist *v = opaque;
+@@ -1680,9 +1723,16 @@
+                    v->index);
+             return ret;
+         }
++        v->sub_ts_map_pending = 1;
+     }
+ 
+-    return read_from_url(v, seg, buf, buf_size);
++    ret = read_from_url(v, seg, buf, buf_size);
++    if (ret > 0 && v->sub_ts_map_pending) {
++        /* the map is in the header block at the start of the segment */
++        v->sub_ts_map_pending = 0;
++        parse_webvtt_timestamp_map(v, buf, ret);
++    }
++    return ret;
+ }
+ 
+ static int nested_io_open(AVFormatContext *s, AVIOContext **pb, const char *url,
+@@ -1751,6 +1801,14 @@
+ 
+     ret = av_read_frame(v->ctx, v->pkt);
+     if (!ret) {
++        if (v->sub_ts_offset) {
++            AVRational tb = v->ctx->streams[v->pkt->stream_index]->time_base;
++            int64_t off = av_rescale_q(v->sub_ts_offset, MPEG_TIME_BASE_Q, tb);
++            if (v->pkt->pts != AV_NOPTS_VALUE)
++                v->pkt->pts += off;
++            if (v->pkt->dts != AV_NOPTS_VALUE)
++                v->pkt->dts += off;
++        }
+         return ret;
+     }
+     ff_format_io_close(v->parent, &v->input);

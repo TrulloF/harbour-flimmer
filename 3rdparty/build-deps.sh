@@ -29,8 +29,9 @@ RUNTIME_LIBDIR=${RUNTIME_LIBDIR:-/usr/share/harbour-flimmer/lib}
 JOBS=${JOBS:-$(nproc)}
 
 FFMPEG=ffmpeg-6.1.2
-# bump when 3rdparty/ffmpeg-droid or src/droidglue.* change, to rebuild FFmpeg
-FFMPEG_STAMP=$FFMPEG-droid1
+# bump when 3rdparty/ffmpeg-droid, 3rdparty/ffmpeg-patches or src/droidglue.*
+# change, to rebuild FFmpeg
+FFMPEG_STAMP=$FFMPEG-droid2
 DAV1D=dav1d-1.4.3
 LIBASS=libass-0.17.3
 UCHARDET=uchardet-0.0.8
@@ -140,6 +141,11 @@ if need $FFMPEG_STAMP; then
     log "building $FFMPEG"
     unpack $FFMPEG
     patch_ffmpeg_droid
+    # backports and fixes (HLS WebVTT subtitles), applied in name order
+    for p in "$HERE"/ffmpeg-patches/*.patch; do
+        log "applying $(basename "$p")"
+        patch -p1 --no-backup-if-mismatch < "$p"
+    done
     ./configure --prefix="$PREFIX" --libdir="$PREFIX/lib" \
         --enable-shared --disable-static --enable-pic \
         --disable-programs --disable-doc --disable-debug \
