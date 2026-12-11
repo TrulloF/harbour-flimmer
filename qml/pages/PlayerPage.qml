@@ -89,6 +89,9 @@ Page {
         onActiveChanged: {
             if (!Qt.application.active && appWindow.settings.pauseInBackground && player.loaded)
                 player.paused = true
+            // video output may have been lost while the app was hidden
+            if (Qt.application.active)
+                player.restoreVideo()
         }
     }
 

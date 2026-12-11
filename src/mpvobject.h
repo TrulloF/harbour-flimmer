@@ -107,6 +107,8 @@ public:
     // last position if mpv has one stored for it.
     Q_INVOKABLE void load(const QString &url);
     Q_INVOKABLE void stop();
+    // Selects the video track again if mpv switched video off (lost video output).
+    Q_INVOKABLE void restoreVideo(bool force = false);
     Q_INVOKABLE void togglePause();
     Q_INVOKABLE void seek(double seconds, bool fast = false);
     Q_INVOKABLE void seekRelative(double seconds);
@@ -148,6 +150,7 @@ signals:
 private slots:
     void processEvents();
     void onRendererReady();
+    void onRendererLost();
 
 private:
     friend class MpvRenderer;
@@ -160,6 +163,8 @@ private:
     mpv_handle *m_mpv = nullptr;
     QSharedPointer<MpvRenderShared> m_shared;
     bool m_rendererReady = false;
+    bool m_rendererLost = false;
+    int m_lastVideoId = -1;
     QString m_pendingUrl;
 
     QString m_source;

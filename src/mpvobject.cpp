@@ -147,6 +147,11 @@ public:
         if (m_ctx)
             mpv_render_context_free(m_ctx);
         mpv_destroy(m_mpv);
+        // The scene graph was released (screen off, app in the background):
+        // mpv has lost its video output and switched video off.
+        QMutexLocker locker(&m_shared->lock);
+        if (m_shared->item)
+            QMetaObject::invokeMethod(m_shared->item, "onRendererLost", Qt::QueuedConnection);
     }
 
     QOpenGLFramebufferObject *createFramebufferObject(const QSize &size) override
@@ -320,9 +325,30 @@ QQuickFramebufferObject::Renderer *MpvObject::createRenderer() const
     return new MpvRenderer(m_mpv, m_shared);
 }
 
+void MpvObject::restoreVideo(bool force)
+{
+    if (!m_rendererReady || !m_loaded || m_lastVideoId <= 0)
+        return;
+    if (!force && getProperty(QStringLiteral("current-tracks/video/id")).isValid())
+        return;     // video is still on
+    setOption(QStringLiteral("vid"), QStringLiteral("no"));
+    setOption(QStringLiteral("vid"), m_lastVideoId);
+}
+
+void MpvObject::onRendererLost()
+{
+    m_rendererReady = false;
+    m_rendererLost = true;
+}
+
 void MpvObject::onRendererReady()
 {
     m_rendererReady = true;
+    if (m_rendererLost) {
+        m_rendererLost = false;
+        // Video was disabled while there was no render context: select it again.
+        restoreVideo(true);
+    }
     if (!m_pendingUrl.isEmpty()) {
         const QString url = m_pendingUrl;
         m_pendingUrl.clear();
@@ -364,6 +390,7 @@ void MpvObject::load(const QString &url)
     }
     saveWatchLater();
     m_eof = false;
+    m_lastVideoId = -1;
     m_source = target;
     emit sourceChanged();
     commandAsync({ "loadfile", target, "replace" });
@@ -673,6 +700,7 @@ void MpvObject::updateTracks(const QVariantList &list)
                 m_subtitleId = track["id"].toInt();
         } else if (type == QLatin1String("video") && selected) {
             m_videoCodec = t.value("codec").toString();
+            m_lastVideoId = track["id"].toInt();
         }
     }
     emit tracksChanged();
