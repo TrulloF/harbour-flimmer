@@ -1,10 +1,12 @@
 import QtQuick 2.6
 import QtDocGallery 5.0
 import Sailfish.Silica 1.0
+import "../components"
 import "../components/Util.js" as Util
 
-// Videos of the media library as a plain list, like a file manager:
-// no thumbnails, sortable, optionally grouped by folder.
+// Videos of the media library as a preview grid or a file-manager list,
+// sortable, the list optionally grouped by folder. Previews come from
+// Flimmer's own thumbnailer, so HEVC/AV1 files get one too.
 Page {
     id: page
 
@@ -13,6 +15,9 @@ Page {
     property string sortMode: appWindow.settings.videoSort  // date, name, size, folder
     property string filter: ""
     property bool searching: false
+    readonly property bool gridMode: !appWindow.settings.videoList
+    // durations read by Flimmer itself where the media library has none
+    property var ownDurations: ({})
 
     onSortModeChanged: rebuild()
     onFilterChanged: rebuild()
@@ -56,7 +61,7 @@ Page {
                 name: name,
                 folder: prettyFolder(folderOf(path)),
                 size: Number(g.fileSize) || 0,
-                duration: Number(g.duration) || 0,
+                duration: Number(g.duration) || ownDurations[path] || 0,
                 modified: g.lastModified ? new Date(g.lastModified).getTime() : 0
             })
         }
@@ -76,8 +81,26 @@ Page {
             items.sort(function (a, b) { return b.modified - a.modified })
 
         videoModel.clear()
-        for (var j = 0; j < items.length; j++)
+        for (var j = 0; j < items.length; j++) {
             videoModel.append(items[j])
+            if (!items[j].duration && ownDurations[items[j].path] === undefined)
+                mediaInfo.requestDuration(items[j].path)
+        }
+    }
+
+    Connections {
+        target: mediaInfo
+        onDurationReady: {
+            page.ownDurations[path] = seconds
+            if (!(seconds > 0))
+                return
+            for (var i = 0; i < videoModel.count; i++) {
+                if (videoModel.get(i).path === path) {
+                    videoModel.setProperty(i, "duration", seconds)
+                    break
+                }
+            }
+        }
     }
 
     function playlistFor(index) {
@@ -96,44 +119,12 @@ Page {
         appWindow.settings.videoSort = mode
     }
 
-    SilicaListView {
-        id: listView
-        anchors.fill: parent
-        model: videoModel
 
-        PullDownMenu {
-            MenuItem {
-                text: page.searching ? qsTr("Suche schließen") : qsTr("Suchen")
-                onClicked: {
-                    page.searching = !page.searching
-                    if (!page.searching)
-                        page.filter = ""
-                }
-            }
-            MenuItem {
-                text: qsTr("Nach Ordner")
-                font.bold: page.sortMode === "folder"
-                onClicked: page.setSort("folder")
-            }
-            MenuItem {
-                text: qsTr("Nach Größe")
-                font.bold: page.sortMode === "size"
-                onClicked: page.setSort("size")
-            }
-            MenuItem {
-                text: qsTr("Nach Name")
-                font.bold: page.sortMode === "name"
-                onClicked: page.setSort("name")
-            }
-            MenuItem {
-                text: qsTr("Nach Datum")
-                font.bold: page.sortMode === "date"
-                onClicked: page.setSort("date")
-            }
-        }
+    Component {
+        id: headerComponent
 
-        header: Column {
-            width: listView.width
+        Column {
+            width: page.width
 
             PageHeader {
                 title: qsTr("Videos")
@@ -141,9 +132,9 @@ Page {
             }
 
             SearchField {
-                id: searchField
                 width: parent.width
                 visible: page.searching
+                text: page.filter
                 placeholderText: qsTr("Dateiname")
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
                 onTextChanged: page.filter = text.trim()
@@ -157,6 +148,96 @@ Page {
                 }
             }
         }
+    }
+
+    function metaText(size, duration, modified) {
+        var parts = [Util.formatSize(size)]
+        if (duration > 0)
+            parts.push(Util.formatTime(duration))
+        if (modified > 0)
+            parts.push(Format.formatDate(new Date(modified), Formatter.DateMedium))
+        return parts.join(" · ")
+    }
+
+    // ---- grid -------------------------------------------------------------
+
+    SilicaGridView {
+        id: gridView
+        anchors.fill: parent
+        visible: page.gridMode
+        model: page.gridMode ? videoModel : null
+        header: headerComponent
+
+        property int columns: page.isPortrait ? 2 : 4
+        cellWidth: Math.floor(width / columns)
+        cellHeight: Math.round(cellWidth * 9 / 16)
+
+        VideoPulley { videoPage: page }
+
+        delegate: BackgroundItem {
+            id: cell
+            width: gridView.cellWidth
+            height: gridView.cellHeight
+
+            VideoPreview {
+                id: preview
+                anchors { fill: parent; margins: Theme.paddingSmall / 2 }
+                path: model.path
+                highlighted: cell.highlighted
+                requestWidth: 384 // as stored, scaled only once
+
+                Rectangle {
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    height: nameLabel.height + 2 * Theme.paddingSmall
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: "transparent" }
+                        GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.75) }
+                    }
+                }
+
+                Label {
+                    id: nameLabel
+                    anchors {
+                        left: parent.left; right: durationLabel.left; bottom: parent.bottom
+                        margins: Theme.paddingSmall
+                    }
+                    text: model.name
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    truncationMode: TruncationMode.Fade
+                    color: "white"
+                }
+
+                Label {
+                    id: durationLabel
+                    anchors { right: parent.right; bottom: parent.bottom; margins: Theme.paddingSmall }
+                    text: model.duration > 0 ? Util.formatTime(model.duration) : ""
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: "white"
+                }
+            }
+
+            onClicked: appWindow.play(model.path, page.playlistFor(index))
+        }
+
+        ViewPlaceholder {
+            enabled: page.gridMode && videoModel.count === 0 && gallery.status === DocumentGalleryModel.Finished
+            text: page.filter ? qsTr("Nichts gefunden") : qsTr("Keine Videos")
+            hintText: page.filter ? "" : qsTr("Die Medienbibliothek kennt noch keine Videos")
+        }
+
+        VerticalScrollDecorator { }
+    }
+
+    // ---- list -------------------------------------------------------------
+
+    SilicaListView {
+        id: listView
+        anchors.fill: parent
+        visible: !page.gridMode
+        model: page.gridMode ? null : videoModel
+        header: headerComponent
+
+        VideoPulley { videoPage: page }
 
         section.property: page.sortMode === "folder" ? "folder" : ""
         section.criteria: ViewSection.FullString
@@ -168,20 +249,22 @@ Page {
 
         delegate: ListItem {
             id: item
-            contentHeight: Math.max(Theme.itemSizeMedium, textColumn.height + 2 * Theme.paddingSmall)
+            contentHeight: Math.max(preview.height, textColumn.height) + 2 * Theme.paddingMedium
 
-            Icon {
-                id: icon
+            VideoPreview {
+                id: preview
                 x: Theme.horizontalPageMargin
                 anchors.verticalCenter: parent.verticalCenter
-                source: "image://theme/icon-m-file-video"
+                width: Theme.itemSizeExtraLarge
+                height: Math.round(width * 9 / 16)
+                path: model.path
                 highlighted: item.highlighted
             }
 
             Column {
                 id: textColumn
                 anchors {
-                    left: icon.right
+                    left: preview.right
                     leftMargin: Theme.paddingMedium
                     right: parent.right
                     rightMargin: Theme.horizontalPageMargin
@@ -204,14 +287,7 @@ Page {
                 }
                 Label {
                     width: parent.width
-                    text: {
-                        var parts = [Util.formatSize(model.size)]
-                        if (model.duration > 0)
-                            parts.push(Util.formatTime(model.duration))
-                        if (model.modified > 0)
-                            parts.push(Format.formatDate(new Date(model.modified), Formatter.DateMedium))
-                        return parts.join(" · ")
-                    }
+                    text: page.metaText(model.size, model.duration, model.modified)
                     truncationMode: TruncationMode.Fade
                     font.pixelSize: Theme.fontSizeExtraSmall
                     color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
@@ -222,17 +298,17 @@ Page {
         }
 
         ViewPlaceholder {
-            enabled: videoModel.count === 0 && gallery.status === DocumentGalleryModel.Finished
+            enabled: !page.gridMode && videoModel.count === 0 && gallery.status === DocumentGalleryModel.Finished
             text: page.filter ? qsTr("Nichts gefunden") : qsTr("Keine Videos")
             hintText: page.filter ? "" : qsTr("Die Medienbibliothek kennt noch keine Videos")
         }
 
-        BusyIndicator {
-            anchors.centerIn: parent
-            size: BusyIndicatorSize.Large
-            running: gallery.status === DocumentGalleryModel.Active && videoModel.count === 0
-        }
-
         VerticalScrollDecorator { }
+    }
+
+    BusyIndicator {
+        anchors.centerIn: parent
+        size: BusyIndicatorSize.Large
+        running: gallery.status === DocumentGalleryModel.Active && videoModel.count === 0
     }
 }

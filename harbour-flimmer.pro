@@ -12,7 +12,7 @@ isEmpty(FLIMMER_DEPS): FLIMMER_DEPS = $$system(bash $$PWD/3rdparty/build-deps.sh
 FLIMMER_LIBDIR = /usr/share/harbour-flimmer/lib
 
 INCLUDEPATH += $$FLIMMER_DEPS/include
-LIBS += -L$$FLIMMER_DEPS/lib -lmpv -lavformat -lavutil -ldl
+LIBS += -L$$FLIMMER_DEPS/lib -lmpv -lavformat -lavcodec -lswscale -lavutil -ldl
 # Sailfish Secrets: plain LIBS (PKGCONFIG would disturb sailfishapp)
 LIBS += -lsailfishsecrets
 INCLUDEPATH += /usr/include/Sailfish
@@ -23,11 +23,15 @@ QMAKE_LFLAGS += -Wl,-rpath,$$FLIMMER_LIBDIR -Wl,--disable-new-dtags \
 SOURCES += src/harbour-flimmer.cpp \
     src/mpvobject.cpp \
     src/remotebrowser.cpp \
-    src/secretstore.cpp
+    src/secretstore.cpp \
+    src/thumbnailer.cpp \
+    src/mediainfo.cpp
 
 HEADERS += src/mpvobject.h \
     src/remotebrowser.h \
-    src/secretstore.h
+    src/secretstore.h \
+    src/thumbnailer.h \
+    src/mediainfo.h
 
 DISTFILES += qml/harbour-flimmer.qml \
     qml/cover/CoverPage.qml \

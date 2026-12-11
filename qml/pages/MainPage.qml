@@ -25,13 +25,6 @@ Page {
         }
     }
 
-    Component {
-        id: videoPicker
-        VideoPickerPage {
-            onSelectedContentPropertiesChanged: appWindow.playLater(selectedContentProperties.filePath)
-        }
-    }
-
     ListModel { id: recentModel }
 
     function reloadRecent() {
@@ -72,8 +65,7 @@ Page {
                 icon: "image://theme/icon-m-file-video"
                 text: qsTr("Videos")
                 description: qsTr("Aus der Medienbibliothek")
-                onClicked: appWindow.settings.videoList ? pageStack.push(Qt.resolvedUrl("VideoListPage.qml"))
-                                                     : pageStack.push(videoPicker)
+                onClicked: pageStack.push(Qt.resolvedUrl("VideoListPage.qml"))
             }
             SourceItem {
                 icon: "image://theme/icon-m-file-folder"

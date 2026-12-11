@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1">
+<TS version="2.1" language="de_DE">
 <context>
     <name>BrowserPage</name>
     <message>
@@ -55,58 +55,58 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="57"/>
+        <location filename="../qml/pages/MainPage.qml" line="50"/>
         <source>Einstellungen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="61"/>
-        <location filename="../qml/pages/MainPage.qml" line="92"/>
+        <location filename="../qml/pages/MainPage.qml" line="54"/>
+        <location filename="../qml/pages/MainPage.qml" line="84"/>
         <source>Adresse öffnen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="73"/>
+        <location filename="../qml/pages/MainPage.qml" line="66"/>
         <source>Videos</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="74"/>
+        <location filename="../qml/pages/MainPage.qml" line="67"/>
         <source>Aus der Medienbibliothek</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="80"/>
+        <location filename="../qml/pages/MainPage.qml" line="72"/>
         <source>Dateien</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="81"/>
+        <location filename="../qml/pages/MainPage.qml" line="73"/>
         <source>Alle Ordner und Speicherkarte</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="86"/>
+        <location filename="../qml/pages/MainPage.qml" line="78"/>
         <source>Netzwerk</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="87"/>
+        <location filename="../qml/pages/MainPage.qml" line="79"/>
         <source>FTP- und SFTP-Server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="93"/>
+        <location filename="../qml/pages/MainPage.qml" line="85"/>
         <source>HTTP, HLS, FTP, SFTP, RTSP …</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="98"/>
+        <location filename="../qml/pages/MainPage.qml" line="90"/>
         <source>Zuletzt abgespielt</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="108"/>
+        <location filename="../qml/pages/MainPage.qml" line="100"/>
         <source>Aus Verlauf entfernen</source>
         <translation type="unfinished"></translation>
     </message>
@@ -302,7 +302,7 @@
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="50"/>
-        <source>Zeigt die Videos der Medienbibliothek wie ein Dateimanager: ohne Vorschaubilder, sortierbar nach Datum, Name, Größe oder Ordner.</source>
+        <source>Zeigt die Videos wie ein Dateimanager mit kleinen Vorschaubildern statt als Raster. Lässt sich auch im Menü der Videoseite umschalten.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -437,42 +437,12 @@
 <context>
     <name>VideoListPage</name>
     <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="106"/>
-        <source>Suche schließen</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="106"/>
-        <source>Suchen</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="114"/>
-        <source>Nach Ordner</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="119"/>
-        <source>Nach Größe</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="124"/>
-        <source>Nach Name</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="129"/>
-        <source>Nach Datum</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="139"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="110"/>
         <source>Videos</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/pages/VideoListPage.qml" line="140"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="111"/>
         <source>%n Datei(en)</source>
         <translation>
             <numerusform>%n Datei</numerusform>
@@ -480,23 +450,69 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="147"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="118"/>
         <source>Dateiname</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="226"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="204"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="282"/>
         <source>Nichts gefunden</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="226"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="204"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="282"/>
         <source>Keine Videos</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="227"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="205"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="283"/>
         <source>Die Medienbibliothek kennt noch keine Videos</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>VideoPulley</name>
+    <message>
+        <location filename="../qml/components/VideoPulley.qml" line="9"/>
+        <source>Als Raster anzeigen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/VideoPulley.qml" line="9"/>
+        <source>Als Liste anzeigen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/VideoPulley.qml" line="13"/>
+        <source>Suche schließen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/VideoPulley.qml" line="13"/>
+        <source>Suchen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/VideoPulley.qml" line="21"/>
+        <source>Nach Ordner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/VideoPulley.qml" line="26"/>
+        <source>Nach Größe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/VideoPulley.qml" line="31"/>
+        <source>Nach Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/VideoPulley.qml" line="36"/>
+        <source>Nach Datum</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

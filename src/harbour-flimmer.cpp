@@ -19,6 +19,8 @@ extern "C" {
 #include "mpvobject.h"
 #include "remotebrowser.h"
 #include "secretstore.h"
+#include "thumbnailer.h"
+#include "mediainfo.h"
 
 Q_DECL_EXPORT int main(int argc, char *argv[])
 {
@@ -51,7 +53,9 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
         break;
     }
 
-    SecretStore secrets; // declared before the view, so it outlives the QML engine
+    // declared before the view, so they outlive the QML engine
+    SecretStore secrets;
+    MediaInfo mediaInfo;
     QScopedPointer<QQuickView> view(SailfishApp::createView());
     // Keep the GL context and scene graph while in the background, otherwise
     // the mpv render context would be torn down and video would stop.
@@ -59,6 +63,8 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     view->setPersistentSceneGraph(true);
     view->rootContext()->setContextProperty(QStringLiteral("startUrl"), startUrl);
     view->rootContext()->setContextProperty(QStringLiteral("secrets"), &secrets);
+    view->rootContext()->setContextProperty(QStringLiteral("mediaInfo"), &mediaInfo);
+    view->engine()->addImageProvider(QStringLiteral("flimmerthumb"), new Thumbnailer); // engine owns it
     view->setSource(SailfishApp::pathToMainQml());
     view->showFullScreen();
 
