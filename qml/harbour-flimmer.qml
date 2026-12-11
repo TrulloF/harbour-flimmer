@@ -21,6 +21,7 @@ ApplicationWindow {
 
         property bool pauseInBackground: true
         property bool fastDecoding: false
+        property bool hwDecoding: true        // droidmedia, falls back to software
         property bool autoNext: true
         property int seekStep: 10
         property real subScale: 1.0

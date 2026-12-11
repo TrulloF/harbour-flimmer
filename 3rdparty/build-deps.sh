@@ -29,6 +29,8 @@ RUNTIME_LIBDIR=${RUNTIME_LIBDIR:-/usr/share/harbour-flimmer/lib}
 JOBS=${JOBS:-$(nproc)}
 
 FFMPEG=ffmpeg-6.1.2
+# bump when 3rdparty/ffmpeg-droid or src/droidglue.* change, to rebuild FFmpeg
+FFMPEG_STAMP=$FFMPEG-droid1
 DAV1D=dav1d-1.4.3
 LIBASS=libass-0.17.3
 UCHARDET=uchardet-0.0.8
@@ -62,11 +64,11 @@ unpack() {
     cd "$BUILD/$name"
 }
 
-# done_pkg <name>: mark finished and free the VM disk
+# done_pkg <name> [stamp]: mark finished and free the VM disk
 done_pkg() {
     cd "$BUILD"
     rm -rf "${BUILD:?}/$1"
-    touch "$PREFIX/.stamp-$1"
+    touch "$PREFIX/.stamp-${2:-$1}"
     log "$1 installed"
 }
 
@@ -114,9 +116,30 @@ if need $LIBASS; then
     done_pkg $LIBASS
 fi
 
-if need $FFMPEG; then
+# Adds the droidmedia hardware decoders (h264_droid, hevc_droid, vp9_droid)
+# to the unpacked FFmpeg tree. configure picks decoders up from allcodecs.c.
+patch_ffmpeg_droid() {
+    cp "$HERE/ffmpeg-droid/droidmediadec.c" "$HERE/../src/droidglue.c" \
+       "$HERE/../src/droidglue.h" libavcodec/
+    sed -i '/^extern const FFCodec ff_h264_mediacodec_decoder;/i\
+extern const FFCodec ff_h264_droid_decoder;\
+extern const FFCodec ff_hevc_droid_decoder;\
+extern const FFCodec ff_vp9_droid_decoder;' libavcodec/allcodecs.c
+    grep -q ff_hevc_droid_decoder libavcodec/allcodecs.c
+    cat >> libavcodec/Makefile <<'MK'
+OBJS-$(CONFIG_H264_DROID_DECODER)      += droidmediadec.o droidglue.o
+OBJS-$(CONFIG_HEVC_DROID_DECODER)      += droidmediadec.o droidglue.o
+OBJS-$(CONFIG_VP9_DROID_DECODER)       += droidmediadec.o droidglue.o
+MK
+    sed -i '/^h264_mediacodec_decoder_deps=/i\
+h264_droid_decoder_select="h264_mp4toannexb_bsf"\
+hevc_droid_decoder_select="hevc_mp4toannexb_bsf"' configure
+}
+
+if need $FFMPEG_STAMP; then
     log "building $FFMPEG"
     unpack $FFMPEG
+    patch_ffmpeg_droid
     ./configure --prefix="$PREFIX" --libdir="$PREFIX/lib" \
         --enable-shared --disable-static --enable-pic \
         --disable-programs --disable-doc --disable-debug \
@@ -128,11 +151,12 @@ if need $FFMPEG; then
         --disable-indevs --disable-outdevs \
         --disable-vulkan --disable-vaapi --disable-vdpau \
         --disable-xlib --disable-libxcb --disable-sdl2 \
-        --extra-cflags="-I$PREFIX/include" \
+        --extra-cflags="-I$PREFIX/include -I$HERE/droidmedia/include" \
         --extra-ldflags="$LDFLAGS"
+    grep -q "CONFIG_HEVC_DROID_DECODER 1" config_components.h
     make -j"$JOBS"
     make install
-    done_pkg $FFMPEG
+    done_pkg $FFMPEG $FFMPEG_STAMP
 fi
 
 if need $MPV; then

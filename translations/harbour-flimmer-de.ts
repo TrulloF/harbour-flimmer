@@ -132,27 +132,27 @@
 <context>
     <name>PlayerPage</name>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="197"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="198"/>
         <source>Puffern … %1 %</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="213"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="214"/>
         <source>Wiedergabe nicht möglich</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="439"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="441"/>
         <source>Ausfüllen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="440"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="442"/>
         <source>Strecken</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="441"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="443"/>
         <source>Einpassen</source>
         <translation type="unfinished"></translation>
     </message>
@@ -312,31 +312,41 @@
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="58"/>
-        <source>Schnelles Dekodieren</source>
+        <source>Hardware-Dekodierung</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="59"/>
-        <source>Spart Rechenzeit bei HEVC und hohen Auflösungen auf Kosten der Bildqualität (Deblocking-Filter teilweise aus). Gilt ab dem nächsten Video.</source>
+        <source>Dekodiert H.264, HEVC und VP9 (8 Bit) mit dem Videochip des Geräts: schneller und sparsamer. Andere Formate und Fehler fallen auf Software zurück. Gilt ab dem nächsten Video.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="64"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="65"/>
+        <source>Schnelles Dekodieren</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="66"/>
+        <source>Spart beim Dekodieren in Software Rechenzeit, etwa bei AV1, 10-Bit-HEVC und hohen Auflösungen, auf Kosten der Bildqualität (Deblocking-Filter teilweise aus). Gilt ab dem nächsten Video.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="71"/>
         <source>Verlauf</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="68"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="75"/>
         <source>Verlauf löschen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="70"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="77"/>
         <source>Verlauf gelöscht</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="82"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="89"/>
         <source>Flimmer verwendet libmpv und eine eigene FFmpeg-Version mit allen Decodern.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -437,12 +447,12 @@
 <context>
     <name>VideoListPage</name>
     <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="110"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="130"/>
         <source>Videos</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/pages/VideoListPage.qml" line="111"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="131"/>
         <source>%n Datei(en)</source>
         <translation>
             <numerusform>%n Datei</numerusform>
@@ -450,25 +460,25 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="118"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="138"/>
         <source>Dateiname</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="204"/>
-        <location filename="../qml/pages/VideoListPage.qml" line="282"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="224"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="302"/>
         <source>Nichts gefunden</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="204"/>
-        <location filename="../qml/pages/VideoListPage.qml" line="282"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="224"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="302"/>
         <source>Keine Videos</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="205"/>
-        <location filename="../qml/pages/VideoListPage.qml" line="283"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="225"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="303"/>
         <source>Die Medienbibliothek kennt noch keine Videos</source>
         <translation type="unfinished"></translation>
     </message>
@@ -519,7 +529,7 @@
 <context>
     <name>harbour-flimmer</name>
     <message>
-        <location filename="../qml/harbour-flimmer.qml" line="54"/>
+        <location filename="../qml/harbour-flimmer.qml" line="55"/>
         <source>Passwort konnte nicht verschlüsselt gespeichert werden: %1</source>
         <translation type="unfinished"></translation>
     </message>

@@ -17,3 +17,4 @@ translations/*.qm
 
 # Claude Code
 .claude/
+build-droidtest/

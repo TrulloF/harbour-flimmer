@@ -72,6 +72,7 @@ Page {
         player.subScale = appWindow.settings.subScale
         player.setOption("vd-lavc-skiploopfilter", appWindow.settings.fastDecoding ? "nonref" : "default")
         player.setOption("vd-lavc-fast", appWindow.settings.fastDecoding)
+        player.setOption("hwdec", appWindow.settings.hwDecoding ? "droidmedia-copy" : "no")
         playIndex(Math.max(0, playlist.indexOf(url)))
     }
     Component.onDestruction: {
@@ -269,7 +270,8 @@ Page {
                         if (player.videoSize.width > 0)
                             parts.push(player.videoSize.width + "×" + player.videoSize.height)
                         if (player.videoCodec)
-                            parts.push(player.videoCodec)
+                            parts.push(player.videoCodec
+                                       + (player.hwdecCurrent && player.hwdecCurrent !== "no" ? " (HW)" : ""))
                         if (player.audioCodec)
                             parts.push(player.audioCodec)
                         if (page.playlist.length > 1)

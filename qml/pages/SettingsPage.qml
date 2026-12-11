@@ -55,8 +55,15 @@ Page {
             SectionHeader { text: qsTr("Leistung") }
 
             TextSwitch {
+                text: qsTr("Hardware-Dekodierung")
+                description: qsTr("Dekodiert H.264, HEVC und VP9 (8 Bit) mit dem Videochip des Geräts: schneller und sparsamer. Andere Formate und Fehler fallen auf Software zurück. Gilt ab dem nächsten Video.")
+                checked: appWindow.settings.hwDecoding
+                onCheckedChanged: appWindow.settings.hwDecoding = checked
+            }
+
+            TextSwitch {
                 text: qsTr("Schnelles Dekodieren")
-                description: qsTr("Spart Rechenzeit bei HEVC und hohen Auflösungen auf Kosten der Bildqualität (Deblocking-Filter teilweise aus). Gilt ab dem nächsten Video.")
+                description: qsTr("Spart beim Dekodieren in Software Rechenzeit, etwa bei AV1, 10-Bit-HEVC und hohen Auflösungen, auf Kosten der Bildqualität (Deblocking-Filter teilweise aus). Gilt ab dem nächsten Video.")
                 checked: appWindow.settings.fastDecoding
                 onCheckedChanged: appWindow.settings.fastDecoding = checked
             }
