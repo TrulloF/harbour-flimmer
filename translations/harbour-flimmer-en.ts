@@ -132,27 +132,27 @@
 <context>
     <name>PlayerPage</name>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="198"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="211"/>
         <source>Puffern … %1 %</source>
         <translation>Buffering … %1 %</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="214"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="227"/>
         <source>Wiedergabe nicht möglich</source>
         <translation>Cannot play</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="441"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="454"/>
         <source>Ausfüllen</source>
         <translation>Fill</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="442"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="455"/>
         <source>Strecken</source>
         <translation>Stretch</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="443"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="456"/>
         <source>Einpassen</source>
         <translation>Fit</translation>
     </message>
@@ -306,47 +306,57 @@
         <translation>Shows the videos like a file manager with small previews instead of a grid. Can also be switched in the menu of the videos page.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="55"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="56"/>
+        <source>Kamera-Aussparung freihalten</source>
+        <translation>Keep the camera notch clear</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="57"/>
+        <source>Lässt neben der Kamera einen schwarzen Rand frei, links und rechts gleich breit, damit die Kamera nichts vom Bild verdeckt. Aus: das Bild nutzt den ganzen Bildschirm. Gilt sofort.</source>
+        <translation>Leaves a black border beside the camera, equally wide on the left and right, so the camera does not cover any of the picture. Off: the picture uses the whole screen. Applies immediately.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="62"/>
         <source>Leistung</source>
         <translation>Performance</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="58"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="65"/>
         <source>Hardware-Dekodierung</source>
         <translation>Hardware decoding</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="59"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="66"/>
         <source>Dekodiert H.264, HEVC und VP9 (8 Bit) mit dem Videochip des Geräts: schneller und sparsamer. Andere Formate und Fehler fallen auf Software zurück. Gilt ab dem nächsten Video.</source>
-        <translation>Decodes H.264, HEVC and VP9 (8-bit) with the device's video chip: faster and more power efficient. Other formats and errors fall back to software. Applies from the next video.</translation>
+        <translation>Decodes H.264, HEVC and VP9 (8-bit) with the device&apos;s video chip: faster and more power efficient. Other formats and errors fall back to software. Applies from the next video.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="65"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="72"/>
         <source>Schnelles Dekodieren</source>
         <translation>Fast decoding</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="66"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="73"/>
         <source>Spart beim Dekodieren in Software Rechenzeit, etwa bei AV1, 10-Bit-HEVC und hohen Auflösungen, auf Kosten der Bildqualität (Deblocking-Filter teilweise aus). Gilt ab dem nächsten Video.</source>
         <translation>Saves CPU time when decoding in software, e.g. AV1, 10-bit HEVC and high resolutions, at the cost of picture quality (deblocking filter partly off). Applies from the next video.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="71"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="78"/>
         <source>Verlauf</source>
         <translation>History</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="75"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="82"/>
         <source>Verlauf löschen</source>
         <translation>Clear history</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="77"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="84"/>
         <source>Verlauf gelöscht</source>
         <translation>History cleared</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="89"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="96"/>
         <source>Flimmer verwendet libmpv und eine eigene FFmpeg-Version mit allen Decodern.</source>
         <translation>Flimmer uses libmpv and its own FFmpeg build with all decoders.</translation>
     </message>
@@ -529,7 +539,7 @@
 <context>
     <name>harbour-flimmer</name>
     <message>
-        <location filename="../qml/harbour-flimmer.qml" line="55"/>
+        <location filename="../qml/harbour-flimmer.qml" line="56"/>
         <source>Passwort konnte nicht verschlüsselt gespeichert werden: %1</source>
         <translation>Could not store the password encrypted: %1</translation>
     </message>

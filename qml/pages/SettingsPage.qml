@@ -52,6 +52,13 @@ Page {
                 onCheckedChanged: appWindow.settings.videoList = checked
             }
 
+            TextSwitch {
+                text: qsTr("Kamera-Aussparung freihalten")
+                description: qsTr("Lässt neben der Kamera einen schwarzen Rand frei, links und rechts gleich breit, damit die Kamera nichts vom Bild verdeckt. Aus: das Bild nutzt den ganzen Bildschirm. Gilt sofort.")
+                checked: appWindow.settings.keepNotchClear
+                onCheckedChanged: appWindow.settings.keepNotchClear = checked
+            }
+
             SectionHeader { text: qsTr("Leistung") }
 
             TextSwitch {

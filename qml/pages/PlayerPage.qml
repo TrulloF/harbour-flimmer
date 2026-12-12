@@ -15,6 +15,7 @@ Page {
     property string errorText
     readonly property bool hasPrevious: playlistIndex > 0
     readonly property bool hasNext: playlistIndex + 1 < playlist.length
+    readonly property int notchMargin: appWindow.settings.keepNotchClear ? Screen.topCutout.height : 0
 
     allowedOrientations: Orientation.All
     // Black background also behind the camera cutout
@@ -44,7 +45,16 @@ Page {
 
     MpvPlayer {
         id: player
-        anchors.fill: parent
+        anchors {
+            fill: parent
+            // Optionally keep the video clear of the camera notch: the same
+            // margin on both sides keeps the picture centred, and mpv
+            // letterboxes it with the black background behind.
+            leftMargin: page.isLandscape ? page.notchMargin : 0
+            rightMargin: page.isLandscape ? page.notchMargin : 0
+            topMargin: page.isPortrait ? page.notchMargin : 0
+            bottomMargin: page.isPortrait ? page.notchMargin : 0
+        }
 
         onFileLoaded: {
             page.errorText = ""
