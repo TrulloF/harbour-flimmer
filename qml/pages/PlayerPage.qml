@@ -1,6 +1,7 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Nemo.KeepAlive 1.2
+import Nemo.Configuration 1.0
 import harbour.flimmer 1.0
 import "../components/Util.js" as Util
 
@@ -16,6 +17,28 @@ Page {
     readonly property bool hasPrevious: playlistIndex > 0
     readonly property bool hasNext: playlistIndex + 1 < playlist.length
     readonly property int notchMargin: appWindow.settings.keepNotchClear ? Screen.topCutout.height : 0
+    // The system notch band (sfos-notchband) already blacks out the strip
+    // beside the camera. Then only that side needs a margin, and the video
+    // uses everything else, up to the opposite screen edge.
+    readonly property int notchBand: (notchBandSetting.value && Screen.hasCutouts)
+                                     ? Screen.topCutout.y + Screen.topCutout.height : 0
+    // Margins of the video per side. The notch is at the physical top:
+    // left in Landscape, right in LandscapeInverted, bottom in PortraitInverted.
+    function videoMargin(side) {
+        if (notchBand > 0)
+            return side === notchSide ? notchBand : 0
+        return (side === notchSide || side === oppositeSide) ? notchMargin : 0
+    }
+    readonly property string notchSide: orientation === Orientation.Landscape ? "left"
+                                      : orientation === Orientation.LandscapeInverted ? "right"
+                                      : orientation === Orientation.PortraitInverted ? "bottom" : "top"
+    readonly property string oppositeSide: ({ left: "right", right: "left", top: "bottom", bottom: "top" })[notchSide]
+
+    ConfigurationValue {
+        id: notchBandSetting
+        key: "/desktop/lipstick-jolla-home/notchband/enabled"
+        defaultValue: false
+    }
 
     allowedOrientations: Orientation.All
     // Black background also behind the camera cutout
@@ -47,13 +70,14 @@ Page {
         id: player
         anchors {
             fill: parent
-            // Optionally keep the video clear of the camera notch: the same
-            // margin on both sides keeps the picture centred, and mpv
-            // letterboxes it with the black background behind.
-            leftMargin: page.isLandscape ? page.notchMargin : 0
-            rightMargin: page.isLandscape ? page.notchMargin : 0
-            topMargin: page.isPortrait ? page.notchMargin : 0
-            bottomMargin: page.isPortrait ? page.notchMargin : 0
+            // Keep the video clear of the camera notch: without the system
+            // notch band the same margin on both sides keeps the picture
+            // centred; with the band only the band's side is left out.
+            // mpv letterboxes the rest with the black background behind.
+            leftMargin: page.videoMargin("left")
+            rightMargin: page.videoMargin("right")
+            topMargin: page.videoMargin("top")
+            bottomMargin: page.videoMargin("bottom")
         }
 
         onFileLoaded: {
