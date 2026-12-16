@@ -14,6 +14,8 @@ Page {
     property int playlistIndex: 0
     property bool controlsVisible: true
     property string errorText
+    property bool askingResume: false
+    property real resumePosition: 0
     readonly property bool hasPrevious: playlistIndex > 0
     readonly property bool hasNext: playlistIndex + 1 < playlist.length
     readonly property int notchMargin: appWindow.settings.keepNotchClear ? Screen.topCutout.height : 0
@@ -58,7 +60,25 @@ Page {
         url = playlist[i]
         errorText = ""
         appWindow.addRecent(url, "")
-        player.load(url)
+        var saved = player.savedPosition(url)
+        var mode = appWindow.settings.resumeMode
+        if (saved < 5 || mode === "resume") {
+            player.load(url)
+        } else if (mode === "start") {
+            player.load(url, true)
+        } else {
+            // Ask before loading; stop the previous video meanwhile
+            // (stop also saves its position).
+            player.stop()
+            resumePosition = saved
+            askingResume = true
+        }
+    }
+
+    // Answer to the resume question
+    function startAsked(fromStart) {
+        askingResume = false
+        player.load(url, fromStart)
     }
 
     Rectangle {
@@ -222,7 +242,8 @@ Page {
     BusyIndicator {
         anchors.centerIn: parent
         size: BusyIndicatorSize.Large
-        running: !page.errorText && (player.buffering || !player.loaded || (player.seeking && player.paused))
+        running: !page.errorText && !page.askingResume
+                 && (player.buffering || !player.loaded || (player.seeking && player.paused))
     }
 
     Label {
@@ -265,12 +286,14 @@ Page {
         id: controls
         anchors {
             fill: parent
-            // keep the controls clear of the camera cutout
-            topMargin: page.isPortrait ? Screen.topCutout.height : 0
-            leftMargin: page.isLandscape ? Screen.topCutout.height : 0
-            rightMargin: page.isLandscape ? Screen.topCutout.height : 0
+            // keep the controls clear of the camera cutout (symmetric in
+            // landscape) and of the system notch band
+            topMargin: page.isPortrait ? Math.max(Screen.topCutout.height, page.videoMargin("top")) : 0
+            bottomMargin: page.notchSide === "bottom" ? page.notchBand : 0
+            leftMargin: page.isLandscape ? Math.max(Screen.topCutout.height, page.videoMargin("left")) : 0
+            rightMargin: page.isLandscape ? Math.max(Screen.topCutout.height, page.videoMargin("right")) : 0
         }
-        opacity: page.controlsVisible ? 1 : 0
+        opacity: page.controlsVisible && !page.askingResume ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { FadeAnimator { duration: 200 } }
 
@@ -483,6 +506,38 @@ Page {
             id: fillHintTimer
             interval: 1200
             onTriggered: fillHint.opacity = 0
+        }
+    }
+
+    // ------------------------------------------------------------ resume question
+
+    Column {
+        anchors.centerIn: parent
+        width: Math.min(parent.width, parent.height) - 2 * Theme.horizontalPageMargin
+        visible: page.askingResume
+        spacing: Theme.paddingLarge
+
+        Label {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            maximumLineCount: 3
+            elide: Text.ElideRight
+            color: Theme.highlightColor
+            font.pixelSize: Theme.fontSizeLarge
+            text: Util.fileName(page.url)
+        }
+        Button {
+            anchors.horizontalCenter: parent.horizontalCenter
+            preferredWidth: Theme.buttonWidthLarge
+            text: qsTr("Weiterschauen ab %1").arg(Util.formatTime(page.resumePosition))
+            onClicked: page.startAsked(false)
+        }
+        Button {
+            anchors.horizontalCenter: parent.horizontalCenter
+            preferredWidth: Theme.buttonWidthLarge
+            text: qsTr("Von vorne")
+            onClicked: page.startAsked(true)
         }
     }
 }

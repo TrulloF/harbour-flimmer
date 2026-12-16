@@ -32,6 +32,20 @@ Page {
                 onCheckedChanged: appWindow.settings.autoNext = checked
             }
 
+            ComboBox {
+                id: resumeBox
+                readonly property var modes: ["ask", "resume", "start"]
+                label: qsTr("Angefangene Videos")
+                description: qsTr("Was beim erneuten Öffnen eines Videos geschieht, das nicht zu Ende geschaut wurde.")
+                currentIndex: Math.max(0, modes.indexOf(appWindow.settings.resumeMode))
+                menu: ContextMenu {
+                    MenuItem { text: qsTr("Fragen") }
+                    MenuItem { text: qsTr("Weiterschauen") }
+                    MenuItem { text: qsTr("Von vorne") }
+                }
+                onCurrentIndexChanged: appWindow.settings.resumeMode = modes[currentIndex]
+            }
+
             Slider {
                 width: parent.width
                 label: qsTr("Sprungweite beim Doppeltippen")

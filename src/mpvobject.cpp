@@ -1,6 +1,8 @@
 #include "mpvobject.h"
 
+#include <QCryptographicHash>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QLocale>
 #include <QOpenGLContext>
@@ -262,10 +264,10 @@ MpvObject::MpvObject(QQuickItem *parent)
     opt("slang", langs);
 
     // Resume where the user stopped (positions and track choices).
-    const QString watchLater = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+    m_watchLaterDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
             + QStringLiteral("/watch_later");
-    QDir().mkpath(watchLater);
-    opt("watch-later-directory", watchLater);
+    QDir().mkpath(m_watchLaterDir);
+    opt("watch-later-directory", m_watchLaterDir);
     opt("resume-playback", "yes");
 
     mpv_request_log_messages(m_mpv, "warn");
@@ -352,7 +354,7 @@ void MpvObject::onRendererReady()
     if (!m_pendingUrl.isEmpty()) {
         const QString url = m_pendingUrl;
         m_pendingUrl.clear();
-        load(url);
+        load(url, m_pendingFromStart);
     }
 }
 
@@ -376,16 +378,22 @@ void MpvObject::commandAsync(const QStringList &args)
     mpv_command_async(m_mpv, 0, argv.data());
 }
 
-void MpvObject::load(const QString &url)
+static QString loadTarget(const QString &url)
 {
-    QString target = url;
-    if (target.startsWith(QLatin1String("file://")))
-        target = QUrl(target).toLocalFile();
+    if (url.startsWith(QLatin1String("file://")))
+        return QUrl(url).toLocalFile();
+    return url;
+}
+
+void MpvObject::load(const QString &url, bool fromStart)
+{
+    const QString target = loadTarget(url);
 
     // Without a render context vo=libmpv cannot start, and mpv would play
     // the file without video. Wait for the first renderer.
     if (!m_rendererReady) {
         m_pendingUrl = target;
+        m_pendingFromStart = fromStart;
         return;
     }
     saveWatchLater();
@@ -393,7 +401,33 @@ void MpvObject::load(const QString &url)
     m_lastVideoId = -1;
     m_source = target;
     emit sourceChanged();
-    commandAsync({ "loadfile", target, "replace" });
+    // Per-file options are applied after the watch-later file, so start=0
+    // overrides only the saved position.
+    if (fromStart)
+        commandAsync({ "loadfile", target, "replace", "start=0" });
+    else
+        commandAsync({ "loadfile", target, "replace" });
+}
+
+double MpvObject::savedPosition(const QString &url) const
+{
+    // Same file name as mpv 0.36 (player/configfiles.c): MD5 of the path or
+    // URL as given to loadfile, upper-case hex. Flimmer passes absolute
+    // paths, so mpv's join with the working directory changes nothing.
+    const QString target = loadTarget(url);
+    const QByteArray md5 = QCryptographicHash::hash(target.toUtf8(), QCryptographicHash::Md5);
+    QFile file(m_watchLaterDir + QLatin1Char('/') + QString::fromLatin1(md5.toHex().toUpper()));
+    if (!file.open(QIODevice::ReadOnly))
+        return -1;
+    while (!file.atEnd()) {
+        const QByteArray line = file.readLine().trimmed();
+        if (line.startsWith("start=")) {
+            bool ok = false;
+            const double pos = line.mid(6).toDouble(&ok);
+            return ok ? pos : -1;
+        }
+    }
+    return -1;
 }
 
 void MpvObject::stop()

@@ -1,6 +1,6 @@
 Name:       harbour-flimmer
 Summary:    Lean video player based on libmpv and FFmpeg
-Version:    0.2.6
+Version:    0.2.7
 Release:    1
 Group:      Qt/Qt
 License:    GPLv3

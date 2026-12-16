@@ -23,6 +23,7 @@ ApplicationWindow {
         property bool fastDecoding: false
         property bool hwDecoding: true        // droidmedia, falls back to software
         property bool autoNext: true
+        property string resumeMode: "ask"     // started videos: ask, resume or start
         property bool keepNotchClear: true    // black bars beside the camera notch instead of video under it
         property int seekStep: 10
         property real subScale: 1.0

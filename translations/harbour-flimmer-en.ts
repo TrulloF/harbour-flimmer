@@ -132,29 +132,39 @@
 <context>
     <name>PlayerPage</name>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="211"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="256"/>
         <source>Puffern … %1 %</source>
         <translation>Buffering … %1 %</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="227"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="272"/>
         <source>Wiedergabe nicht möglich</source>
         <translation>Cannot play</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="454"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="499"/>
         <source>Ausfüllen</source>
         <translation>Fill</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="455"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="500"/>
         <source>Strecken</source>
         <translation>Stretch</translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="456"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="501"/>
         <source>Einpassen</source>
         <translation>Fit</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PlayerPage.qml" line="531"/>
+        <source>Weiterschauen ab %1</source>
+        <translation>Resume at %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PlayerPage.qml" line="537"/>
+        <source>Von vorne</source>
+        <translation>From the start</translation>
     </message>
 </context>
 <context>
@@ -286,77 +296,102 @@
         <translation>Plays the next file of a folder when one ends.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="37"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="38"/>
+        <source>Angefangene Videos</source>
+        <translation>Started videos</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="39"/>
+        <source>Was beim erneuten Öffnen eines Videos geschieht, das nicht zu Ende geschaut wurde.</source>
+        <translation>What happens when you open a video again that you did not watch to the end.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="42"/>
+        <source>Fragen</source>
+        <translation>Ask</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="43"/>
+        <source>Weiterschauen</source>
+        <translation>Resume</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="44"/>
+        <source>Von vorne</source>
+        <translation>From the start</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="51"/>
         <source>Sprungweite beim Doppeltippen</source>
         <translation>Double-tap skip</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="46"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="60"/>
         <source>Ansicht</source>
         <translation>View</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="49"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="63"/>
         <source>Videos als Liste</source>
         <translation>Videos as a list</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="50"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="64"/>
         <source>Zeigt die Videos wie ein Dateimanager mit kleinen Vorschaubildern statt als Raster. Lässt sich auch im Menü der Videoseite umschalten.</source>
         <translation>Shows the videos like a file manager with small previews instead of a grid. Can also be switched in the menu of the videos page.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="56"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="70"/>
         <source>Kamera-Aussparung freihalten</source>
         <translation>Keep the camera notch clear</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="57"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="71"/>
         <source>Lässt neben der Kamera einen schwarzen Rand frei, links und rechts gleich breit, damit die Kamera nichts vom Bild verdeckt. Aus: das Bild nutzt den ganzen Bildschirm. Gilt sofort.</source>
         <translation>Leaves a black border beside the camera, equally wide on the left and right, so the camera does not cover any of the picture. Off: the picture uses the whole screen. Applies immediately.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="62"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="76"/>
         <source>Leistung</source>
         <translation>Performance</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="65"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="79"/>
         <source>Hardware-Dekodierung</source>
         <translation>Hardware decoding</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="66"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="80"/>
         <source>Dekodiert H.264, HEVC und VP9 (8 Bit) mit dem Videochip des Geräts: schneller und sparsamer. Andere Formate und Fehler fallen auf Software zurück. Gilt ab dem nächsten Video.</source>
         <translation>Decodes H.264, HEVC and VP9 (8-bit) with the device&apos;s video chip: faster and more power efficient. Other formats and errors fall back to software. Applies from the next video.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="72"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="86"/>
         <source>Schnelles Dekodieren</source>
         <translation>Fast decoding</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="73"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="87"/>
         <source>Spart beim Dekodieren in Software Rechenzeit, etwa bei AV1, 10-Bit-HEVC und hohen Auflösungen, auf Kosten der Bildqualität (Deblocking-Filter teilweise aus). Gilt ab dem nächsten Video.</source>
         <translation>Saves CPU time when decoding in software, e.g. AV1, 10-bit HEVC and high resolutions, at the cost of picture quality (deblocking filter partly off). Applies from the next video.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="78"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="92"/>
         <source>Verlauf</source>
         <translation>History</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="82"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="96"/>
         <source>Verlauf löschen</source>
         <translation>Clear history</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="84"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="98"/>
         <source>Verlauf gelöscht</source>
         <translation>History cleared</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="96"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="110"/>
         <source>Flimmer verwendet libmpv und eine eigene FFmpeg-Version mit allen Decodern.</source>
         <translation>Flimmer uses libmpv and its own FFmpeg build with all decoders.</translation>
     </message>
@@ -539,7 +574,7 @@
 <context>
     <name>harbour-flimmer</name>
     <message>
-        <location filename="../qml/harbour-flimmer.qml" line="56"/>
+        <location filename="../qml/harbour-flimmer.qml" line="57"/>
         <source>Passwort konnte nicht verschlüsselt gespeichert werden: %1</source>
         <translation>Could not store the password encrypted: %1</translation>
     </message>

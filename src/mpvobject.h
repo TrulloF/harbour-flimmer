@@ -104,8 +104,11 @@ public:
     void setFillMode(FillMode mode);
 
     // Opens url (local path or any URL FFmpeg understands). Resumes at the
-    // last position if mpv has one stored for it.
-    Q_INVOKABLE void load(const QString &url);
+    // last position if mpv has one stored for it, unless fromStart is set
+    // (the other saved choices, such as tracks, still apply).
+    Q_INVOKABLE void load(const QString &url, bool fromStart = false);
+    // Position mpv saved for url in its watch-later file, or -1 if none.
+    Q_INVOKABLE double savedPosition(const QString &url) const;
     Q_INVOKABLE void stop();
     // Selects the video track again if mpv switched video off (lost video output).
     Q_INVOKABLE void restoreVideo(bool force = false);
@@ -166,6 +169,8 @@ private:
     bool m_rendererLost = false;
     int m_lastVideoId = -1;
     QString m_pendingUrl;
+    bool m_pendingFromStart = false;
+    QString m_watchLaterDir;
 
     QString m_source;
     QString m_mediaTitle;
