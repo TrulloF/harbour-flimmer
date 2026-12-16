@@ -13,6 +13,6 @@ MimeType=video/x-matroska;video/mp4;video/x-msvideo;video/quicktime;video/webm;v
 X-Desktop-File-Install-Version=0.26
 
 [X-Sailjail]
-OrganizationName=org.tplabs
+OrganizationName=io.github.trullof
 ApplicationName=harbour-flimmer
 Permissions=Audio;Internet;MediaIndexing;PublicDir;UserDirs;RemovableMedia;Secrets

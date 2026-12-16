@@ -29,7 +29,7 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     qputenv("PULSE_PROP_media.role", "x-maemo");
 
     QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
-    app->setOrganizationName(QStringLiteral("org.tplabs"));
+    app->setOrganizationName(QStringLiteral("io.github.trullof"));
     app->setApplicationName(QStringLiteral("harbour-flimmer"));
 
     // libmpv requires the C locale for numbers; Qt sets the user's locale.
