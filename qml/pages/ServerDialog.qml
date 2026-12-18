@@ -10,6 +10,8 @@ Dialog {
     // password: in = stored one, out = entered one (kept out of `result`,
     // which is saved in the settings)
     property string password
+    // there is a stored password, but Sailfish Secrets did not hand it out
+    property bool passwordUnreadable: false
     property var result: null
 
     readonly property var schemes: ["ftp", "sftp"]
@@ -106,6 +108,7 @@ Dialog {
                 width: parent.width
                 label: qsTr("Passwort")
                 text: dialog.password
+                placeholderText: dialog.passwordUnreadable ? qsTr("nicht lesbar – leer lassen, um es zu behalten") : label
                 EnterKey.iconSource: "image://theme/icon-m-enter-next"
                 EnterKey.onClicked: pathField.focus = true
             }
@@ -128,7 +131,7 @@ Dialog {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryHighlightColor
-                text: qsTr("Das Passwort wird verschlüsselt in Sailfish Secrets gespeichert und ist an die Gerätesperre gebunden. SFTP prüft den Host-Schlüssel des Servers nicht.")
+                text: qsTr("Das Passwort wird verschlüsselt in Sailfish Secrets gespeichert und ist an die Gerätesperre gebunden. Bei SFTP merkt sich Flimmer den Schlüssel des Servers beim ersten Verbinden und verbindet sich nicht, wenn er sich ändert.")
             }
         }
     }

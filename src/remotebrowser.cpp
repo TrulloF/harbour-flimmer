@@ -1,7 +1,9 @@
 #include "remotebrowser.h"
 
 #include <QCollator>
+#include <QFile>
 #include <QFutureWatcher>
+#include <QSaveFile>
 #include <QSet>
 #include <QUrl>
 #include <QtConcurrent>
@@ -48,7 +50,58 @@ QString withTrailingSlash(const QString &s)
     return s.endsWith('/') ? s : s + '/';
 }
 
+QString s_knownHosts;
+
+// host as it is written in known_hosts: "host" or "[host]:port", lower case
+QByteArray knownHostsName(const QString &url)
+{
+    const QString prefix = splitUrl(url).prefix;
+    QString host = prefix.mid(prefix.indexOf(QLatin1String("://")) + 3);
+    host = host.mid(host.lastIndexOf('@') + 1).toLower();
+    QString port = QStringLiteral("22");
+    const int colon = host.lastIndexOf(':');
+    if (host.startsWith('[')) {
+        const int end = host.indexOf(']');
+        if (colon > end)
+            port = host.mid(colon + 1);
+        host = host.mid(1, end - 1);
+    } else if (colon >= 0) {
+        port = host.mid(colon + 1);
+        host = host.left(colon);
+    }
+    if (port != QLatin1String("22"))
+        host = QStringLiteral("[%1]:%2").arg(host, port);
+    return host.toUtf8();
+}
+
 } // namespace
+
+void RemoteBrowser::setKnownHostsFile(const QString &path)
+{
+    s_knownHosts = path;
+    qputenv("FLIMMER_KNOWN_HOSTS", QFile::encodeName(path));
+}
+
+void RemoteBrowser::trustHostKey()
+{
+    const QByteArray host = knownHostsName(m_url);
+    QFile in(s_knownHosts);
+    if (in.open(QIODevice::ReadOnly)) {
+        QByteArray rest;
+        while (!in.atEnd()) {
+            const QByteArray line = in.readLine();
+            if (line.left(line.indexOf(' ')) != host)
+                rest += line;
+        }
+        in.close();
+        QSaveFile out(s_knownHosts);
+        if (out.open(QIODevice::WriteOnly)) {
+            out.write(rest);
+            out.commit();
+        }
+    }
+    reload();
+}
 
 RemoteBrowser::RemoteBrowser(QObject *parent)
     : QAbstractListModel(parent)
@@ -134,6 +187,7 @@ void RemoteBrowser::reload()
     }
     if (!m_error.isEmpty()) {
         m_error.clear();
+        m_hostKeyChanged = false;
         emit errorChanged();
     }
 
@@ -253,6 +307,7 @@ RemoteBrowser::Listing RemoteBrowser::list(int generation, const QString &url)
     int ret = avio_open_dir(&dir, url.toUtf8().constData(), &opts);
     av_dict_free(&opts);
     if (ret < 0) {
+        result.hostKeyChanged = ret == AVERROR(EKEYREJECTED);
         char buf[AV_ERROR_MAX_STRING_SIZE] = { 0 };
         av_strerror(ret, buf, sizeof(buf));
         result.error = QString::fromUtf8(buf);
@@ -319,6 +374,7 @@ void RemoteBrowser::applyListing(const Listing &listing)
     emit busyChanged();
     if (m_error != listing.error) {
         m_error = listing.error;
+        m_hostKeyChanged = listing.hostKeyChanged;
         emit errorChanged();
     }
 }

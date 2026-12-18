@@ -16,6 +16,8 @@ class RemoteBrowser : public QAbstractListModel
     Q_PROPERTY(bool atRoot READ atRoot NOTIFY urlChanged)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
+    // the SFTP server shows another key than the remembered one
+    Q_PROPERTY(bool hostKeyChanged READ hostKeyChanged NOTIFY errorChanged)
     Q_PROPERTY(bool showAllFiles READ showAllFiles WRITE setShowAllFiles NOTIFY showAllFilesChanged)
 
 public:
@@ -40,12 +42,17 @@ public:
     bool atRoot() const;
     bool busy() const { return m_busy; }
     QString error() const { return m_error; }
+    bool hostKeyChanged() const { return m_hostKeyChanged; }
     bool showAllFiles() const { return m_showAllFiles; }
     void setShowAllFiles(bool all);
 
     Q_INVOKABLE void open(const QString &url);
     Q_INVOKABLE void reload();
     Q_INVOKABLE void up();
+    // Accepts the server's new key: forgets the old one and connects again.
+    Q_INVOKABLE void trustHostKey();
+    // known_hosts file for FFmpeg (patch 0003), set once in main()
+    static void setKnownHostsFile(const QString &path);
     // URL of an entry of the current directory.
     Q_INVOKABLE QString childUrl(const QString &name) const;
     // URLs of all video files in the current directory, in list order.
@@ -70,6 +77,7 @@ private:
         QString url;
         QVector<Entry> entries;
         QString error;
+        bool hostKeyChanged = false;
     };
     static Listing list(int generation, const QString &url);
     void applyListing(const Listing &listing);
@@ -78,6 +86,7 @@ private:
     QString m_url;
     bool m_busy = false;
     QString m_error;
+    bool m_hostKeyChanged = false;
     bool m_showAllFiles = false;
     int m_generation = 0;
     QVector<Entry> m_all;

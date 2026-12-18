@@ -43,6 +43,11 @@ Page {
                 }
             }
             MenuItem {
+                text: qsTr("Neuen Serverschlüssel annehmen")
+                visible: browser.hostKeyChanged
+                onClicked: browser.trustHostKey()
+            }
+            MenuItem {
                 text: qsTr("Neu laden")
                 onClicked: browser.reload()
             }
@@ -56,8 +61,11 @@ Page {
 
         ViewPlaceholder {
             enabled: !browser.busy && listView.count === 0
-            text: browser.error ? qsTr("Ordner kann nicht geöffnet werden") : qsTr("Keine Mediendateien")
-            hintText: browser.error
+            text: browser.hostKeyChanged ? qsTr("Der Server hat einen anderen Schlüssel")
+                : browser.error ? qsTr("Ordner kann nicht geöffnet werden") : qsTr("Keine Mediendateien")
+            hintText: browser.hostKeyChanged
+                      ? qsTr("Es wurde kein Passwort gesendet. Nach einer Neuinstallation des Servers ist das normal: dann den neuen Schlüssel im Menü oben annehmen. Sonst könnte sich jemand als der Server ausgeben.")
+                      : browser.error
         }
 
         delegate: ListItem {

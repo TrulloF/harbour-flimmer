@@ -13,7 +13,7 @@ Page {
         serverModel.clear()
         var list = appWindow.serverList()
         for (var i = 0; i < list.length; i++)
-            serverModel.append({ index_: i, name: list[i].name || list[i].host, info: describe(list[i]) })
+            serverModel.append({ entry: JSON.stringify(list[i]), name: list[i].name || list[i].host, info: describe(list[i]) })
     }
 
     function describe(s) {
@@ -29,21 +29,38 @@ Page {
         return false
     }
 
-    function edit(i) {
-        var list = appWindow.serverList()
-        var old = i >= 0 ? list[i] : null
+    // Position of a saved server. The list can change while a dialog or a
+    // remorse bar is open, so entries are found by content, not by index.
+    function find(entry, list) {
+        for (var i = 0; i < list.length; i++) {
+            if (JSON.stringify(list[i]) === entry)
+                return i
+        }
+        return -1
+    }
+
+    function edit(entry) {
+        var old = entry ? JSON.parse(entry) : null
         var oldKey = old ? Util.serverKey(old) : ""
+        var password = appWindow.loadPassword(oldKey)
+        var unreadable = oldKey !== "" && password === "" && secrets.loadFailed()
         var dialog = pageStack.push(Qt.resolvedUrl("ServerDialog.qml"), {
                                         server: old,
-                                        password: appWindow.loadPassword(oldKey)
+                                        password: password,
+                                        passwordUnreadable: unreadable
                                     })
         dialog.accepted.connect(function () {
             var current = appWindow.serverList()
             var server = dialog.result
             var key = Util.serverKey(server)
-            if (oldKey && oldKey !== key && !keyInUse(oldKey, current, i))
-                appWindow.removePassword(oldKey)
-            appWindow.storePassword(key, dialog.password)
+            var i = entry ? page.find(entry, current) : -1
+            // an empty field says nothing if the stored password could not be shown
+            if (!(unreadable && dialog.password === "")) {
+                var stored = dialog.password === password && key === oldKey
+                             || appWindow.storePassword(key, dialog.password)
+                if (stored && oldKey && oldKey !== key && !page.keyInUse(oldKey, current, i))
+                    appWindow.removePassword(oldKey)
+            }
             if (i >= 0)
                 current[i] = server
             else
@@ -52,8 +69,11 @@ Page {
         })
     }
 
-    function remove(i) {
+    function remove(entry) {
         var list = appWindow.serverList()
+        var i = find(entry, list)
+        if (i < 0)
+            return
         var key = Util.serverKey(list[i])
         if (key && !keyInUse(key, list, i))
             appWindow.removePassword(key)
@@ -77,7 +97,7 @@ Page {
         PullDownMenu {
             MenuItem {
                 text: qsTr("Server hinzufügen")
-                onClicked: page.edit(-1)
+                onClicked: page.edit("")
             }
         }
 
@@ -93,19 +113,24 @@ Page {
             menu: ContextMenu {
                 MenuItem {
                     text: qsTr("Bearbeiten")
-                    onClicked: page.edit(model.index_)
+                    onClicked: page.edit(model.entry)
                 }
                 MenuItem {
                     text: qsTr("Löschen")
                     onClicked: {
-                        var i = model.index_
-                        item.remorseDelete(function () { page.remove(i) })
+                        var entry = model.entry
+                        var target = page
+                        item.remorseDelete(function () { target.remove(entry) })
                     }
                 }
             }
             onClicked: {
-                var s = appWindow.serverList()[model.index_]
-                s.password = appWindow.loadPassword(Util.serverKey(s))
+                var s = JSON.parse(model.entry)
+                var key = Util.serverKey(s)
+                s.password = appWindow.loadPassword(key)
+                if (key && !s.password && secrets.loadFailed())
+                    Notices.show(qsTr("Das gespeicherte Passwort ist gerade nicht lesbar: %1").arg(secrets.lastError()),
+                                 Notice.Long, Notice.Center)
                 pageStack.push(Qt.resolvedUrl("BrowserPage.qml"), { title: s.name || s.host, url: Util.buildUrl(s) })
             }
 

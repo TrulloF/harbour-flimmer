@@ -77,20 +77,9 @@ bool SecretStore::ensureCollection()
     return false;
 }
 
-bool SecretStore::store(const QString &name, const QString &value)
+// One attempt; the name must be free
+bool SecretStore::storeNew(const QString &name, const QString &value)
 {
-    m_error.clear();
-    if (name.isEmpty() || value.isEmpty()) {
-        m_error = QStringLiteral("empty name or value");
-        return false;
-    }
-    if (!ensureCollection())
-        return false;
-
-    // A secret cannot be overwritten (SecretAlreadyExistsError): replace it.
-    remove(name);
-    m_error.clear();
-
     Secret secret(identifier(name, m_plugin));
     secret.setData(value.toUtf8());
 
@@ -109,9 +98,47 @@ bool SecretStore::store(const QString &name, const QString &value)
     return true;
 }
 
+bool SecretStore::store(const QString &name, const QString &value)
+{
+    m_error.clear();
+    if (name.isEmpty() || value.isEmpty()) {
+        m_error = QStringLiteral("empty name or value");
+        return false;
+    }
+    if (!ensureCollection())
+        return false;
+
+    // A secret cannot be overwritten (SecretAlreadyExistsError): replace it,
+    // and put the old one back if the new one cannot be stored.
+    const QString old = load(name);
+    if (old == value)
+        return true;
+    if (!old.isEmpty())
+        remove(name);
+    m_error.clear();
+    if (storeNew(name, value))
+        return true;
+    if (old.isEmpty()) {
+        // perhaps there is one that could not be read (or is empty)
+        const QString first = m_error;
+        remove(name);
+        m_error.clear();
+        if (storeNew(name, value))
+            return true;
+        if (m_error.isEmpty())
+            m_error = first;
+        return false;
+    }
+    const QString error = m_error;
+    storeNew(name, old);
+    m_error = error;
+    return false;
+}
+
 QString SecretStore::load(const QString &name)
 {
     m_error.clear();
+    m_loadFailed = false;
     const QStringList candidates = m_plugin.isEmpty() ? storagePlugins() : QStringList(m_plugin);
     for (int i = 0; i < candidates.size(); ++i) {
         StoredSecretRequest request;
@@ -123,9 +150,14 @@ QString SecretStore::load(const QString &name)
 
         if (request.result().code() == Result::Succeeded) {
             m_plugin = candidates.at(i);
+            m_loadFailed = false;
             return QString::fromUtf8(request.secret().data());
         }
         m_error = describe(request.result());
+        const Result::ErrorCode code = request.result().errorCode();
+        if (code != Result::InvalidSecretError && code != Result::InvalidSecretIdentifierError
+                && code != Result::InvalidCollectionError && code != Result::InvalidExtensionPluginError)
+            m_loadFailed = true;        // there may be one, but it cannot be read now
     }
     return QString();
 }

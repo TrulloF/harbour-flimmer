@@ -1,0 +1,67 @@
+Subject: avformat/libssh: check the server's host key
+
+FFmpeg logs in without looking at the host key, so a machine that answers
+in place of the server gets the password. If FLIMMER_KNOWN_HOSTS names a
+known_hosts file, the key of a new server is remembered there, and a server
+that shows another key later is refused before the login
+(AVERROR(EKEYREJECTED)).
+
+Written for Flimmer.
+
+--- a/libavformat/libssh.c
++++ b/libavformat/libssh.c
+@@ -19,6 +19,7 @@
+  */
+ 
+ #include <fcntl.h>
++#include <stdlib.h>
+ #define LIBSSH_STATIC
+ #include <libssh/sftp.h>
+ #include "libavutil/avstring.h"
+@@ -44,6 +45,7 @@
+ static av_cold int libssh_create_ssh_session(LIBSSHContext *libssh, const char* hostname, unsigned int port)
+ {
+     static const int verbosity = SSH_LOG_NOLOG;
++    const char *known_hosts = getenv("FLIMMER_KNOWN_HOSTS");
+
+     if (!(libssh->session = ssh_new())) {
+         av_log(libssh, AV_LOG_ERROR, "SSH session creation failed: %s\n", ssh_get_error(libssh->session));
+@@ -62,11 +64,38 @@
+         av_log(libssh, AV_LOG_WARNING, "Could not parse the config file.\n");
+     }
+
++    if (known_hosts && *known_hosts) {
++        ssh_options_set(libssh->session, SSH_OPTIONS_KNOWNHOSTS, known_hosts);
++        ssh_options_set(libssh->session, SSH_OPTIONS_GLOBAL_KNOWNHOSTS, "/dev/null");
++    }
++
+     if (ssh_connect(libssh->session) != SSH_OK) {
+         av_log(libssh, AV_LOG_ERROR, "Connection failed: %s\n", ssh_get_error(libssh->session));
+         return AVERROR(EIO);
+     }
+
++    if (known_hosts && *known_hosts) {
++        switch (ssh_session_is_known_server(libssh->session)) {
++        case SSH_KNOWN_HOSTS_OK:
++            break;
++        case SSH_KNOWN_HOSTS_UNKNOWN:
++        case SSH_KNOWN_HOSTS_NOT_FOUND:
++            if (ssh_session_update_known_hosts(libssh->session) != SSH_OK) {
++                av_log(libssh, AV_LOG_ERROR, "Cannot remember the host key: %s\n", ssh_get_error(libssh->session));
++                return AVERROR(EIO);
++            }
++            break;
++        case SSH_KNOWN_HOSTS_CHANGED:
++        case SSH_KNOWN_HOSTS_OTHER:
++            av_log(libssh, AV_LOG_ERROR, "The host key of the server has changed.\n");
++            return AVERROR(EKEYREJECTED);
++        case SSH_KNOWN_HOSTS_ERROR:
++        default:
++            av_log(libssh, AV_LOG_ERROR, "Host key check failed: %s\n", ssh_get_error(libssh->session));
++            return AVERROR(EIO);
++        }
++    }
++
+     return 0;
+ }
+

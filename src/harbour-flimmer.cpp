@@ -8,6 +8,7 @@
 #include <QGuiApplication>
 #include <QQmlContext>
 #include <QQuickView>
+#include <QStandardPaths>
 #include <QUrl>
 #include <QtQml>
 
@@ -36,6 +37,9 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
 
     // libmpv requires the C locale for numbers; Qt sets the user's locale.
     std::setlocale(LC_NUMERIC, "C");
+    const QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QDir().mkpath(dataDir);
+    RemoteBrowser::setKnownHostsFile(dataDir + QStringLiteral("/known_hosts"));
     avformat_network_init();
 
     qmlRegisterType<MpvObject>("harbour.flimmer", 1, 0, "MpvPlayer");

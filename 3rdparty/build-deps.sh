@@ -31,7 +31,7 @@ JOBS=${JOBS:-$(nproc)}
 FFMPEG=ffmpeg-6.1.2
 # bump when 3rdparty/ffmpeg-droid, 3rdparty/ffmpeg-patches or src/droidglue.*
 # change, to rebuild FFmpeg
-FFMPEG_STAMP=$FFMPEG-droid2
+FFMPEG_STAMP=$FFMPEG-droid3
 DAV1D=dav1d-1.4.3
 LIBASS=libass-0.17.3
 UCHARDET=uchardet-0.0.8

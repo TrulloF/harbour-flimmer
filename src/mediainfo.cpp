@@ -1,5 +1,6 @@
 #include "mediainfo.h"
 
+#include <QElapsedTimer>
 #include <QFile>
 #include <QMetaObject>
 #include <QPointer>
@@ -11,9 +12,21 @@ extern "C" {
 
 namespace {
 
+// a damaged file must not keep a worker (and the end of the app) waiting
+int tooLong(void *opaque)
+{
+    return static_cast<QElapsedTimer *>(opaque)->elapsed() > 10000;
+}
+
 double readDuration(const QString &path)
 {
-    AVFormatContext *fmt = nullptr;
+    QElapsedTimer timer;
+    timer.start();
+    AVFormatContext *fmt = avformat_alloc_context();
+    if (!fmt)
+        return 0;
+    fmt->interrupt_callback.callback = tooLong;
+    fmt->interrupt_callback.opaque = &timer;
     if (avformat_open_input(&fmt, QFile::encodeName(path).constData(), nullptr, nullptr) < 0)
         return 0;
     // Matroska and MP4 carry the duration in the header; probe streams

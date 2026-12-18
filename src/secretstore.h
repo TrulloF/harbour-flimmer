@@ -23,6 +23,8 @@ public:
     explicit SecretStore(QObject *parent = nullptr);
 
     // Stores or replaces the secret. Returns false (see lastError()) if the
+    // the last load() found nothing because Secrets refused, not because nothing is stored
+    Q_INVOKABLE bool loadFailed() const { return m_loadFailed; }
     // secrets service is not available.
     Q_INVOKABLE bool store(const QString &name, const QString &value);
 
@@ -42,10 +44,12 @@ public:
 private:
     QStringList storagePlugins() const;
     bool ensureCollection();
+    bool storeNew(const QString &name, const QString &value);
     Sailfish::Secrets::Secret::Identifier identifier(const QString &name, const QString &plugin) const;
 
     Sailfish::Secrets::SecretManager m_manager;
     QString m_error;
+    bool m_loadFailed = false;
     QString m_plugin;      // storage plugin that holds our collection (found by ensureCollection/load)
 };
 

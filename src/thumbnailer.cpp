@@ -8,7 +8,10 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
+#include <QMutex>
 #include <QRunnable>
+#include <QSaveFile>
+#include <QSet>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QQuickTextureFactory>
@@ -44,12 +47,15 @@ QString cacheBase(const QFileInfo &fi)
 struct Deadline {
     QElapsedTimer timer;
     const QAtomicInt *cancelled;
+    bool passed = false;
 };
 
 int interruptCb(void *opaque)
 {
     Deadline *d = static_cast<Deadline *>(opaque);
-    return d->cancelled->load() || d->timer.elapsed() > 20000;
+    if (d->timer.elapsed() > 20000)
+        d->passed = true;
+    return d->cancelled->load() || d->passed;
 }
 
 // mean brightness 0..255 of a RGB32 image (sampled)
@@ -69,17 +75,22 @@ int brightness(const QImage &img)
 
 QImage toImage(const AVFrame *frame, AVRational sar)
 {
+    if (frame->width <= 0 || frame->height <= 0)
+        return QImage();
     double aspect = double(frame->width) / frame->height;
     if (sar.num > 0 && sar.den > 0)
         aspect *= av_q2d(sar);
     int w = qMin(Thumbnailer::Width, frame->width);
-    int h = qMax(2, int(w / aspect + 0.5) & ~1);
+    // a nonsense aspect ratio in the file must not ask for a giant image
+    int h = int(qBound(2.0, w / aspect + 0.5, 4.0 * Thumbnailer::Width)) & ~1;
 
+    QImage img(w, h, QImage::Format_RGB32);
+    if (img.isNull())
+        return QImage();
     SwsContext *sws = sws_getContext(frame->width, frame->height, AVPixelFormat(frame->format),
                                      w, h, AV_PIX_FMT_BGRA, SWS_BILINEAR, nullptr, nullptr, nullptr);
     if (!sws)
         return QImage();
-    QImage img(w, h, QImage::Format_RGB32);
     uint8_t *dst[4] = { img.bits(), nullptr, nullptr, nullptr };
     int dstStride[4] = { int(img.bytesPerLine()), 0, 0, 0 };
     sws_scale(sws, frame->data, frame->linesize, 0, frame->height, dst, dstStride);
@@ -89,7 +100,7 @@ QImage toImage(const AVFrame *frame, AVRational sar)
 
 // Decodes a keyframe at about 10 % of the video; skips dark frames
 // (fade-ins, black openings) a few times.
-QImage extract(const QString &path, const QAtomicInt &cancelled)
+QImage extract(const QString &path, const QAtomicInt &cancelled, bool &timedOut)
 {
     Deadline deadline;
     deadline.timer.start();
@@ -98,8 +109,10 @@ QImage extract(const QString &path, const QAtomicInt &cancelled)
     AVFormatContext *fmt = avformat_alloc_context();
     fmt->interrupt_callback.callback = interruptCb;
     fmt->interrupt_callback.opaque = &deadline;
-    if (avformat_open_input(&fmt, QFile::encodeName(path).constData(), nullptr, nullptr) < 0)
+    if (avformat_open_input(&fmt, QFile::encodeName(path).constData(), nullptr, nullptr) < 0) {
+        timedOut = deadline.passed;
         return QImage(); // fmt is freed on failure
+    }
 
     QImage result;
     AVCodecContext *dec = nullptr;
@@ -186,8 +199,29 @@ QImage extract(const QString &path, const QAtomicInt &cancelled)
     av_packet_free(&pkt);
     avcodec_free_context(&dec);
     avformat_close_input(&fmt);
+    timedOut = deadline.passed;
     return result;
 }
+
+// files that took too long: no second try in this session, but again after
+// the next start (a slow card or a busy phone says nothing about the file)
+QMutex s_slowMutex;
+QSet<QString> s_slow;
+
+// previews of videos that are long gone would pile up otherwise
+class CacheCleanup : public QRunnable
+{
+public:
+    void run() override
+    {
+        const QDateTime limit = QDateTime::currentDateTime().addDays(-180);
+        const QFileInfoList files = QDir(cacheDir()).entryInfoList(QDir::Files);
+        for (const QFileInfo &fi : files) {
+            if (fi.lastModified() < limit)
+                QFile::remove(fi.absoluteFilePath());
+        }
+    }
+};
 
 class ThumbResponse : public QQuickImageResponse, public QRunnable
 {
@@ -233,18 +267,33 @@ private:
             m_error = QStringLiteral("no preview");
             return;
         } else {
-            img = extract(m_path, m_cancelled);
+            {
+                QMutexLocker lock(&s_slowMutex);
+                if (s_slow.contains(base)) {
+                    m_error = QStringLiteral("no preview");
+                    return;
+                }
+            }
+            bool timedOut = false;
+            img = extract(m_path, m_cancelled, timedOut);
             if (m_cancelled.load()) {
                 m_error = QStringLiteral("cancelled");
                 return;
             }
             if (img.isNull()) {
-                QFile f(fail);
-                f.open(QIODevice::WriteOnly); // remember, don't try again
+                if (timedOut) {
+                    QMutexLocker lock(&s_slowMutex);
+                    s_slow.insert(base);
+                } else {
+                    QFile f(fail);
+                    f.open(QIODevice::WriteOnly); // remember, don't try again
+                }
                 m_error = QStringLiteral("no preview");
                 return;
             }
-            img.save(jpg, "JPEG", 85);
+            QSaveFile out(jpg);
+            if (out.open(QIODevice::WriteOnly) && img.save(&out, "JPEG", 85))
+                out.commit();
         }
         if (img.isNull()) {
             m_error = QStringLiteral("cannot read preview");
@@ -270,6 +319,7 @@ Thumbnailer::Thumbnailer()
 {
     // two decoders at a time keep the list responsive on the phone
     m_pool.setMaxThreadCount(2);
+    m_pool.start(new CacheCleanup);
 }
 
 Thumbnailer::~Thumbnailer()

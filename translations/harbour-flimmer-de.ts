@@ -20,17 +20,32 @@
     </message>
     <message>
         <location filename="../qml/pages/BrowserPage.qml" line="46"/>
+        <source>Neuen Serverschlüssel annehmen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BrowserPage.qml" line="51"/>
         <source>Neu laden</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BrowserPage.qml" line="59"/>
+        <location filename="../qml/pages/BrowserPage.qml" line="64"/>
+        <source>Der Server hat einen anderen Schlüssel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BrowserPage.qml" line="65"/>
         <source>Ordner kann nicht geöffnet werden</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BrowserPage.qml" line="59"/>
+        <location filename="../qml/pages/BrowserPage.qml" line="65"/>
         <source>Keine Mediendateien</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/BrowserPage.qml" line="67"/>
+        <source>Es wurde kein Passwort gesendet. Nach einer Neuinstallation des Servers ist das normal: dann den neuen Schlüssel im Menü oben annehmen. Sonst könnte sich jemand als der Server ausgeben.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -286,96 +301,106 @@
 <context>
     <name>ServerDialog</name>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="47"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="49"/>
         <source>Server bearbeiten</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="47"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="49"/>
         <source>Server hinzufügen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="48"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="50"/>
         <source>Speichern</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="53"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="55"/>
         <source>Protokoll</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="64"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="66"/>
         <source>Name (optional)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="73"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="75"/>
         <source>Server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="84"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="86"/>
         <source>Port</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="96"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="98"/>
         <source>Benutzer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="97"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="99"/>
         <source>leer für anonym</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="107"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="109"/>
         <source>Passwort</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="116"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="111"/>
+        <source>nicht lesbar – leer lassen, um es zu behalten</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ServerDialog.qml" line="119"/>
         <source>Startordner</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="131"/>
-        <source>Das Passwort wird verschlüsselt in Sailfish Secrets gespeichert und ist an die Gerätesperre gebunden. SFTP prüft den Host-Schlüssel des Servers nicht.</source>
+        <location filename="../qml/pages/ServerDialog.qml" line="134"/>
+        <source>Das Passwort wird verschlüsselt in Sailfish Secrets gespeichert und ist an die Gerätesperre gebunden. Bei SFTP merkt sich Flimmer den Schlüssel des Servers beim ersten Verbinden und verbindet sich nicht, wenn er sich ändert.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>ServersPage</name>
     <message>
-        <location filename="../qml/pages/ServersPage.qml" line="75"/>
+        <location filename="../qml/pages/ServersPage.qml" line="95"/>
         <source>Netzwerk</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServersPage.qml" line="79"/>
+        <location filename="../qml/pages/ServersPage.qml" line="99"/>
         <source>Server hinzufügen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServersPage.qml" line="86"/>
+        <location filename="../qml/pages/ServersPage.qml" line="106"/>
         <source>Keine Server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServersPage.qml" line="87"/>
+        <location filename="../qml/pages/ServersPage.qml" line="107"/>
         <source>Ziehe nach unten, um einen FTP- oder SFTP-Server hinzuzufügen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServersPage.qml" line="95"/>
+        <location filename="../qml/pages/ServersPage.qml" line="115"/>
         <source>Bearbeiten</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServersPage.qml" line="99"/>
+        <location filename="../qml/pages/ServersPage.qml" line="119"/>
         <source>Löschen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ServersPage.qml" line="132"/>
+        <source>Das gespeicherte Passwort ist gerade nicht lesbar: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
