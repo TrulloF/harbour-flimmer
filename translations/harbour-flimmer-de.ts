@@ -48,6 +48,107 @@
     </message>
 </context>
 <context>
+    <name>FileActions</name>
+    <message>
+        <location filename="../qml/components/FileActions.qml" line="35"/>
+        <source>Wird schon gelöscht</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileActions.qml" line="45"/>
+        <source>Lösche „%1“</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileActions.qml" line="92"/>
+        <source>Fehler</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileActions.qml" line="96"/>
+        <source>„%1“ kopiert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileActions.qml" line="97"/>
+        <source>„%1“ verschoben</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileActions.qml" line="98"/>
+        <source>„%1“ gelöscht</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileActions.qml" line="100"/>
+        <source>, neuer Name: „%1“</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileActions.qml" line="104"/>
+        <source>Hinweis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileActions.qml" line="114"/>
+        <source>Verschieben nach</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileActions.qml" line="114"/>
+        <source>Kopieren nach</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileActions.qml" line="115"/>
+        <source>Verschieben</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileActions.qml" line="115"/>
+        <source>Kopieren</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileActions.qml" line="154"/>
+        <source>Löschen abgebrochen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileActions.qml" line="204"/>
+        <source>Verschiebe „%1“ …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileActions.qml" line="205"/>
+        <source>Kopiere „%1“ …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileActions.qml" line="216"/>
+        <source>Abbrechen</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileMenu</name>
+    <message>
+        <location filename="../qml/components/FileMenu.qml" line="11"/>
+        <source>Kopieren</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileMenu.qml" line="15"/>
+        <source>Verschieben</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/components/FileMenu.qml" line="19"/>
+        <source>Löschen</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MainPage</name>
     <message>
         <location filename="../qml/pages/MainPage.qml" line="22"/>
@@ -55,59 +156,74 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="50"/>
+        <location filename="../qml/pages/MainPage.qml" line="53"/>
         <source>Einstellungen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="54"/>
-        <location filename="../qml/pages/MainPage.qml" line="84"/>
+        <location filename="../qml/pages/MainPage.qml" line="57"/>
+        <location filename="../qml/pages/MainPage.qml" line="87"/>
         <source>Adresse öffnen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="66"/>
+        <location filename="../qml/pages/MainPage.qml" line="69"/>
         <source>Videos</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="67"/>
+        <location filename="../qml/pages/MainPage.qml" line="70"/>
         <source>Aus der Medienbibliothek</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="72"/>
+        <location filename="../qml/pages/MainPage.qml" line="75"/>
         <source>Dateien</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="73"/>
+        <location filename="../qml/pages/MainPage.qml" line="76"/>
         <source>Alle Ordner und Speicherkarte</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="78"/>
+        <location filename="../qml/pages/MainPage.qml" line="81"/>
         <source>Netzwerk</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="79"/>
+        <location filename="../qml/pages/MainPage.qml" line="82"/>
         <source>FTP- und SFTP-Server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="85"/>
+        <location filename="../qml/pages/MainPage.qml" line="88"/>
         <source>HTTP, HLS, FTP, SFTP, RTSP …</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="90"/>
+        <location filename="../qml/pages/MainPage.qml" line="93"/>
         <source>Zuletzt abgespielt</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="100"/>
+        <location filename="../qml/pages/MainPage.qml" line="107"/>
         <source>Aus Verlauf entfernen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MainPage.qml" line="112"/>
+        <source>Kopieren</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MainPage.qml" line="117"/>
+        <source>Verschieben</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MainPage.qml" line="122"/>
+        <source>Datei löschen</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -142,27 +258,27 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="499"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="501"/>
         <source>Ausfüllen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="500"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="502"/>
         <source>Strecken</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="501"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="503"/>
         <source>Einpassen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="531"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="533"/>
         <source>Weiterschauen ab %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="537"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="539"/>
         <source>Von vorne</source>
         <translation type="unfinished"></translation>
     </message>
@@ -492,12 +608,12 @@
 <context>
     <name>VideoListPage</name>
     <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="130"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="160"/>
         <source>Videos</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/pages/VideoListPage.qml" line="131"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="161"/>
         <source>%n Datei(en)</source>
         <translation>
             <numerusform>%n Datei</numerusform>
@@ -505,25 +621,25 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="138"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="168"/>
         <source>Dateiname</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="224"/>
-        <location filename="../qml/pages/VideoListPage.qml" line="302"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="255"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="334"/>
         <source>Nichts gefunden</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="224"/>
-        <location filename="../qml/pages/VideoListPage.qml" line="302"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="255"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="334"/>
         <source>Keine Videos</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/VideoListPage.qml" line="225"/>
-        <location filename="../qml/pages/VideoListPage.qml" line="303"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="256"/>
+        <location filename="../qml/pages/VideoListPage.qml" line="335"/>
         <source>Die Medienbibliothek kennt noch keine Videos</source>
         <translation type="unfinished"></translation>
     </message>
@@ -574,7 +690,7 @@
 <context>
     <name>harbour-flimmer</name>
     <message>
-        <location filename="../qml/harbour-flimmer.qml" line="57"/>
+        <location filename="../qml/harbour-flimmer.qml" line="82"/>
         <source>Passwort konnte nicht verschlüsselt gespeichert werden: %1</source>
         <translation type="unfinished"></translation>
     </message>

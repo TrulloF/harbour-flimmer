@@ -109,6 +109,8 @@ public:
     Q_INVOKABLE void load(const QString &url, bool fromStart = false);
     // Position mpv saved for url in its watch-later file, or -1 if none.
     Q_INVOKABLE double savedPosition(const QString &url) const;
+    // mpv's resume file of a path or URL; also used when a file is moved or deleted
+    static QString watchLaterFile(const QString &url);
     Q_INVOKABLE void stop();
     // Selects the video track again if mpv switched video off (lost video output).
     Q_INVOKABLE void restoreVideo(bool force = false);

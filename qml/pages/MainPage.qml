@@ -28,10 +28,13 @@ Page {
     ListModel { id: recentModel }
 
     function reloadRecent() {
+        var y = listView.contentY - listView.originY
         recentModel.clear()
         var list = appWindow.recentList()
         for (var i = 0; i < list.length; i++)
             recentModel.append({ url: list[i].url, title: list[i].title || "" })
+        listView.contentY = listView.originY + y
+        listView.returnToBounds()
     }
 
     Connections {
@@ -95,10 +98,30 @@ Page {
         delegate: ListItem {
             id: item
             contentHeight: Theme.itemSizeMedium
-            menu: ContextMenu {
-                MenuItem {
-                    text: qsTr("Aus Verlauf entfernen")
-                    onClicked: item.remorseDelete(function () { appWindow.removeRecent(model.url) })
+            menu: Component {
+                ContextMenu {
+                    readonly property string path: Util.localPath(model.url)
+                    readonly property bool isFile: path !== "" && fileJobs.exists(path)
+
+                    MenuItem {
+                        text: qsTr("Aus Verlauf entfernen")
+                        onClicked: item.remorseDelete(function () { appWindow.removeRecent(model.url) })
+                    }
+                    MenuItem {
+                        visible: isFile
+                        text: qsTr("Kopieren")
+                        onClicked: fileActions.transfer(path, false, fileJobs.subtitlesOf(path))
+                    }
+                    MenuItem {
+                        visible: isFile
+                        text: qsTr("Verschieben")
+                        onClicked: fileActions.transfer(path, true, fileJobs.subtitlesOf(path))
+                    }
+                    MenuItem {
+                        visible: isFile
+                        text: qsTr("Datei löschen")
+                        onClicked: fileActions.remove(page, path)
+                    }
                 }
             }
             onClicked: appWindow.play(appWindow.completeUrl(model.url))

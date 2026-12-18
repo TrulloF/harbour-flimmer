@@ -2,6 +2,7 @@ import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Nemo.Configuration 1.0
 import "pages"
+import "components"
 import "components/Util.js" as Util
 
 ApplicationWindow {
@@ -35,6 +36,30 @@ ApplicationWindow {
         // JSON: [{name, scheme, host, port, user, path}]; passwords are in
         // Sailfish Secrets under Util.serverKey(server)
         property string servers: "[]"
+    }
+
+    // ---- copy, move, delete ------------------------------------------------
+
+    FileActions {
+        id: fileActions
+        onDone: if (op !== "copy") appWindow.recentFileGone(path, target)
+    }
+
+    // "Recently played" follows moved files and forgets deleted ones.
+    function recentFileGone(path, target) {
+        var list = recentList()
+        var changed = false
+        for (var i = list.length - 1; i >= 0; i--) {
+            if (Util.localPath(list[i].url) !== path)
+                continue
+            if (target)
+                list[i].url = target
+            else
+                list.splice(i, 1)
+            changed = true
+        }
+        if (changed)
+            settings.recent = JSON.stringify(list)
     }
 
     // ---- passwords (Sailfish Secrets) -------------------------------------

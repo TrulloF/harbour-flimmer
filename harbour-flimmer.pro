@@ -25,13 +25,17 @@ SOURCES += src/harbour-flimmer.cpp \
     src/remotebrowser.cpp \
     src/secretstore.cpp \
     src/thumbnailer.cpp \
-    src/mediainfo.cpp
+    src/mediainfo.cpp \
+    src/filejobs.cpp \
+    src/fileops.cpp
 
 HEADERS += src/mpvobject.h \
     src/remotebrowser.h \
     src/secretstore.h \
     src/thumbnailer.h \
-    src/mediainfo.h
+    src/mediainfo.h \
+    src/filejobs.h \
+    src/fileops.h
 
 DISTFILES += qml/harbour-flimmer.qml \
     qml/cover/CoverPage.qml \

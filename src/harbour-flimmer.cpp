@@ -4,6 +4,7 @@
 
 #include <sailfishapp.h>
 #include <QDir>
+#include <QFile>
 #include <QGuiApplication>
 #include <QQmlContext>
 #include <QQuickView>
@@ -21,6 +22,7 @@ extern "C" {
 #include "secretstore.h"
 #include "thumbnailer.h"
 #include "mediainfo.h"
+#include "filejobs.h"
 
 Q_DECL_EXPORT int main(int argc, char *argv[])
 {
@@ -56,6 +58,21 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     // declared before the view, so they outlive the QML engine
     SecretStore secrets;
     MediaInfo mediaInfo;
+    FileJobs fileJobs;
+    // the position to resume at follows a moved file and goes with a deleted one
+    QObject::connect(&fileJobs, &FileJobs::finished,
+                     [](const QString &op, const QString &path, const QString &target, bool ok) {
+        if (!ok || op == QLatin1String("copy"))
+            return;
+        const QString from = MpvObject::watchLaterFile(path);
+        if (op == QLatin1String("move")) {
+            const QString to = MpvObject::watchLaterFile(target);
+            QFile::remove(to); // of an earlier file with this path
+            QFile::rename(from, to);
+        } else {
+            QFile::remove(from);
+        }
+    });
     QScopedPointer<QQuickView> view(SailfishApp::createView());
     // Keep the GL context and scene graph while in the background, otherwise
     // the mpv render context would be torn down and video would stop.
@@ -64,6 +81,7 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     view->rootContext()->setContextProperty(QStringLiteral("startUrl"), startUrl);
     view->rootContext()->setContextProperty(QStringLiteral("secrets"), &secrets);
     view->rootContext()->setContextProperty(QStringLiteral("mediaInfo"), &mediaInfo);
+    view->rootContext()->setContextProperty(QStringLiteral("fileJobs"), &fileJobs);
     view->engine()->addImageProvider(QStringLiteral("flimmerthumb"), new Thumbnailer); // engine owns it
     view->setSource(SailfishApp::pathToMainQml());
     view->showFullScreen();

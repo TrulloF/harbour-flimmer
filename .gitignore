@@ -4,6 +4,7 @@ Makefile
 moc_*.cpp
 qrc_*.cpp
 harbour-flimmer
+tests/filejobs-test
 RPMS/
 documentation.list
 translations/*.qm

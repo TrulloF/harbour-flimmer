@@ -204,6 +204,11 @@ private:
 
 // ---------------------------------------------------------------- item
 
+static QString watchLaterDir()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/watch_later");
+}
+
 MpvObject::MpvObject(QQuickItem *parent)
     : QQuickFramebufferObject(parent)
     , m_shared(new MpvRenderShared)
@@ -264,8 +269,7 @@ MpvObject::MpvObject(QQuickItem *parent)
     opt("slang", langs);
 
     // Resume where the user stopped (positions and track choices).
-    m_watchLaterDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
-            + QStringLiteral("/watch_later");
+    m_watchLaterDir = watchLaterDir();
     QDir().mkpath(m_watchLaterDir);
     opt("watch-later-directory", m_watchLaterDir);
     opt("resume-playback", "yes");
@@ -409,14 +413,18 @@ void MpvObject::load(const QString &url, bool fromStart)
         commandAsync({ "loadfile", target, "replace" });
 }
 
-double MpvObject::savedPosition(const QString &url) const
+QString MpvObject::watchLaterFile(const QString &url)
 {
     // Same file name as mpv 0.36 (player/configfiles.c): MD5 of the path or
     // URL as given to loadfile, upper-case hex. Flimmer passes absolute
     // paths, so mpv's join with the working directory changes nothing.
-    const QString target = loadTarget(url);
-    const QByteArray md5 = QCryptographicHash::hash(target.toUtf8(), QCryptographicHash::Md5);
-    QFile file(m_watchLaterDir + QLatin1Char('/') + QString::fromLatin1(md5.toHex().toUpper()));
+    const QByteArray md5 = QCryptographicHash::hash(loadTarget(url).toUtf8(), QCryptographicHash::Md5);
+    return watchLaterDir() + QLatin1Char('/') + QString::fromLatin1(md5.toHex().toUpper());
+}
+
+double MpvObject::savedPosition(const QString &url) const
+{
+    QFile file(watchLaterFile(url));
     if (!file.open(QIODevice::ReadOnly))
         return -1;
     while (!file.atEnd()) {

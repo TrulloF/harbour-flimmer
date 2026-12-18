@@ -18,6 +18,8 @@ Page {
     readonly property bool gridMode: !appWindow.settings.videoList
     // durations read by Flimmer itself where the media library has none
     property var ownDurations: ({})
+    // moved or deleted here; the media library needs a moment to notice
+    property var gone: ({})
 
     onSortModeChanged: rebuild()
     onFilterChanged: rebuild()
@@ -28,8 +30,8 @@ Page {
         properties: ["filePath", "fileName", "fileSize", "duration", "lastModified"]
         sortProperties: ["-lastModified"]
         autoUpdate: true
-        onStatusChanged: if (status === DocumentGalleryModel.Finished) page.rebuild()
-        onCountChanged: if (status === DocumentGalleryModel.Finished) page.rebuild()
+        onStatusChanged: if (status === DocumentGalleryModel.Finished) page.refresh()
+        onCountChanged: if (status === DocumentGalleryModel.Finished) page.refresh()
     }
 
     ListModel { id: videoModel }
@@ -47,12 +49,40 @@ Page {
         return folder
     }
 
+    // rebuild after a change in the media library, without losing the place
+    function refresh() {
+        var view = gridMode ? gridView : listView
+        var y = view.contentY - view.originY
+        rebuild()
+        view.contentY = view.originY + y
+        view.returnToBounds()
+    }
+
+    Connections {
+        target: fileActions
+        onDone: {
+            if (target)
+                delete page.gone[target]
+            if (op === "copy")
+                return // the media library reports the new file
+            page.gone[path] = true
+            for (var i = 0; i < videoModel.count; i++) {
+                if (videoModel.get(i).path === path) {
+                    videoModel.remove(i)
+                    break
+                }
+            }
+        }
+    }
+
     function rebuild() {
         var items = []
         var needle = filter.toLowerCase()
         for (var i = 0; i < gallery.count; i++) {
             var g = gallery.get(i)
             var path = String(g.filePath)
+            if (gone[path])
+                continue
             var name = String(g.fileName || Util.fileName(path))
             if (needle && name.toLowerCase().indexOf(needle) < 0)
                 continue
@@ -174,10 +204,11 @@ Page {
 
         VideoPulley { videoPage: page }
 
-        delegate: BackgroundItem {
+        delegate: GridItem {
             id: cell
             width: gridView.cellWidth
-            height: gridView.cellHeight
+            contentHeight: gridView.cellHeight
+            menu: Component { FileMenu { path: model.path; owner: page } }
 
             VideoPreview {
                 id: preview
@@ -250,6 +281,7 @@ Page {
         delegate: ListItem {
             id: item
             contentHeight: Math.max(preview.height, textColumn.height) + 2 * Theme.paddingMedium
+            menu: Component { FileMenu { path: model.path; owner: page } }
 
             VideoPreview {
                 id: preview

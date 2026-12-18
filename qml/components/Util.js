@@ -76,6 +76,19 @@ function fileName(url) {
     }
 }
 
+// Path of a local file, "" for anything else
+function localPath(url) {
+    var s = String(url)
+    if (s.indexOf("file://") === 0) {
+        try {
+            return decodeURIComponent(s.substring(7))
+        } catch (e) {
+            return s.substring(7)
+        }
+    }
+    return s.charAt(0) === "/" ? s : ""
+}
+
 // Host part of a URL without credentials, "" for local files
 function hostOf(url) {
     var s = String(url)
