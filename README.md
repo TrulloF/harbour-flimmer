@@ -43,11 +43,11 @@ Get the tarballs once:
 
 ```bash
 cd 3rdparty/tarballs
-curl -LO https://ffmpeg.org/releases/ffmpeg-6.1.2.tar.xz
+curl -LO https://ffmpeg.org/releases/ffmpeg-6.1.7.tar.xz
 curl -L -o dav1d-1.4.3.tar.bz2 https://code.videolan.org/videolan/dav1d/-/archive/1.4.3/dav1d-1.4.3.tar.bz2
 curl -LO https://github.com/libass/libass/releases/download/0.17.3/libass-0.17.3.tar.xz
 curl -LO https://www.freedesktop.org/software/uchardet/releases/uchardet-0.0.8.tar.xz
-curl -LO https://www.libssh.org/files/0.10/libssh-0.10.6.tar.xz
+curl -LO https://www.libssh.org/files/0.11/libssh-0.11.5.tar.xz
 curl -L -o mpv-0.36.0.tar.gz https://github.com/mpv-player/mpv/archive/refs/tags/v0.36.0.tar.gz
 ```
 

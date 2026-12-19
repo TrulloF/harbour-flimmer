@@ -9,9 +9,11 @@ of each segment and shift the packet timestamps onto the MPEG-TS timeline.
 
 Written for Flimmer/Mattscheibe on top of 0001-hls-webvtt-subtitles.patch.
 
+diff --git a/libavformat/hls.c b/libavformat/hls.c
+index 65e0b33..463a155 100644
 --- a/libavformat/hls.c
 +++ b/libavformat/hls.c
-@@ -173,6 +173,10 @@
+@@ -175,6 +175,10 @@ struct playlist {
      int n_init_sections;
      struct segment **init_sections;
      int is_subtitle; /* Indicates if it's a subtitle playlist */
@@ -22,7 +24,7 @@ Written for Flimmer/Mattscheibe on top of 0001-hls-webvtt-subtitles.patch.
  };
  
  /*
-@@ -1658,6 +1662,45 @@
+@@ -1768,6 +1772,45 @@ restart:
      goto restart;
  }
  
@@ -68,7 +70,7 @@ Written for Flimmer/Mattscheibe on top of 0001-hls-webvtt-subtitles.patch.
  static int read_data_subtitle_segment(void *opaque, uint8_t *buf, int buf_size)
  {
      struct playlist *v = opaque;
-@@ -1680,9 +1723,16 @@
+@@ -1790,9 +1833,16 @@ static int read_data_subtitle_segment(void *opaque, uint8_t *buf, int buf_size)
                     v->index);
              return ret;
          }
@@ -86,7 +88,7 @@ Written for Flimmer/Mattscheibe on top of 0001-hls-webvtt-subtitles.patch.
  }
  
  static int nested_io_open(AVFormatContext *s, AVIOContext **pb, const char *url,
-@@ -1751,6 +1801,14 @@
+@@ -1861,6 +1911,14 @@ restart:
  
      ret = av_read_frame(v->ctx, v->pkt);
      if (!ret) {

@@ -28,15 +28,17 @@ BUILD=$WORK/build
 RUNTIME_LIBDIR=${RUNTIME_LIBDIR:-/usr/share/harbour-flimmer/lib}
 JOBS=${JOBS:-$(nproc)}
 
-FFMPEG=ffmpeg-6.1.2
+FFMPEG=ffmpeg-6.1.7
 # bump when 3rdparty/ffmpeg-droid, 3rdparty/ffmpeg-patches or src/droidglue.*
 # change, to rebuild FFmpeg
-FFMPEG_STAMP=$FFMPEG-droid3
+FFMPEG_STAMP=$FFMPEG-droid4
 DAV1D=dav1d-1.4.3
 LIBASS=libass-0.17.3
 UCHARDET=uchardet-0.0.8
-LIBSSH=libssh-0.10.6
+LIBSSH=libssh-0.11.5
 MPV=mpv-0.36.0
+# mpv is built again for every FFmpeg version
+MPV_STAMP=$MPV-$FFMPEG
 
 if [ "${1:-}" = "--prefix" ]; then
     echo "$PREFIX"
@@ -75,6 +77,13 @@ done_pkg() {
 
 need() { [ ! -e "$PREFIX/.stamp-$1" ]; }
 
+# drop_old <library>...: remove files of an earlier version; the specs pack
+# every lib*.so.* they find
+drop_old() {
+    local l
+    for l in "$@"; do rm -f "${PREFIX:?}/lib/$l".so*; done
+}
+
 if need $DAV1D; then
     log "building $DAV1D"
     unpack $DAV1D
@@ -104,7 +113,9 @@ if need $LIBSSH; then
         -DWITH_GSSAPI=OFF -DWITH_SERVER=OFF -DWITH_EXAMPLES=OFF \
         -DUNIT_TESTING=OFF -DWITH_PCAP=OFF -DWITH_SFTP=ON -DWITH_ZLIB=ON \
         -DCMAKE_SHARED_LINKER_FLAGS="$LDFLAGS"
-    make -C _build -j"$JOBS" install
+    make -C _build -j"$JOBS"
+    drop_old libssh
+    make -C _build install
     done_pkg $LIBSSH
 fi
 
@@ -161,11 +172,12 @@ if need $FFMPEG_STAMP; then
         --extra-ldflags="$LDFLAGS"
     grep -q "CONFIG_HEVC_DROID_DECODER 1" config_components.h
     make -j"$JOBS"
+    drop_old libavcodec libavformat libavutil libavfilter libswscale libswresample
     make install
     done_pkg $FFMPEG $FFMPEG_STAMP
 fi
 
-if need $MPV; then
+if need $MPV_STAMP; then
     log "building $MPV"
     unpack $MPV
     meson setup _build --prefix="$PREFIX" --libdir=lib --buildtype=release \
@@ -187,7 +199,7 @@ if need $MPV; then
         -Dcplugins=disabled -Dmanpage-build=disabled \
         -Dhtml-build=disabled -Dpdf-build=disabled
     ninja -C _build -j"$JOBS" install
-    done_pkg $MPV
+    done_pkg $MPV $MPV_STAMP
 fi
 
 log "all dependencies present in $PREFIX"

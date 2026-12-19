@@ -2,14 +2,14 @@ From: softworkz <softworkz@hotmail.com>
 Subject: avformat/hls demuxer: Add WebVTT subtitle support
 
 Backport of FFmpeg commit fcc50c41ce389ac466454bc6fac5c69aa1cffffb (FFmpeg 8.0)
-to FFmpeg 6.1.2. The hunk for test_segment() is left out: 6.1 has no
-extension checks per segment format.
+to FFmpeg 6.1.7. The hunk for test_segment() is left out (the check is off,
+see 0004), and 6.1.7 already allows the extensions vtt and webvtt.
 
 diff --git a/libavformat/hls.c b/libavformat/hls.c
-index 4ee142f0c4cc0..c02add99c0ce3 100644
+index 05e319f..65e0b33 100644
 --- a/libavformat/hls.c
 +++ b/libavformat/hls.c
-@@ -173,6 +173,7 @@ struct playlist {
+@@ -174,6 +174,7 @@ struct playlist {
       * playlist, if any. */
      int n_init_sections;
      struct segment **init_sections;
@@ -17,7 +17,7 @@ index 4ee142f0c4cc0..c02add99c0ce3 100644
  };
  
  /*
-@@ -515,13 +516,6 @@ static struct rendition *new_rendition(HLSContext *c, struct rendition_info *inf
+@@ -526,13 +527,6 @@ static struct rendition *new_rendition(HLSContext *c, struct rendition_info *inf
          return NULL;
      }
  
@@ -31,7 +31,7 @@ index 4ee142f0c4cc0..c02add99c0ce3 100644
      rend = av_mallocz(sizeof(struct rendition));
      if (!rend)
          return NULL;
-@@ -536,9 +530,14 @@ static struct rendition *new_rendition(HLSContext *c, struct rendition_info *inf
+@@ -547,9 +541,14 @@ static struct rendition *new_rendition(HLSContext *c, struct rendition_info *inf
      /* add the playlist if this is an external rendition */
      if (info->uri[0]) {
          rend->playlist = new_playlist(c, info->uri, url_base);
@@ -47,16 +47,16 @@ index 4ee142f0c4cc0..c02add99c0ce3 100644
      }
  
      if (info->assoc_language[0]) {
-@@ -969,7 +971,7 @@ static int parse_playlist(HLSContext *c, const char *url,
-             if (ptr)
-                 seg_offset = strtoll(ptr+1, NULL, 10);
+@@ -1002,7 +1001,7 @@ static int parse_playlist(HLSContext *c, const char *url,
+                 goto fail;
+             }
          } else if (av_strstart(line, "#", NULL)) {
 -            av_log(c->ctx, AV_LOG_INFO, "Skip ('%s')\n", line);
 +            av_log(c->ctx, AV_LOG_VERBOSE, "Skip ('%s')\n", line);
              continue;
          } else if (line[0]) {
              if (is_variant) {
-@@ -1484,7 +1486,7 @@ static int playlist_needed(struct playlist *pls)
+@@ -1539,7 +1538,7 @@ static int playlist_needed(struct playlist *pls)
      int first_st;
  
      /* If there is no context or streams yet, the playlist is needed */
@@ -65,7 +65,7 @@ index 4ee142f0c4cc0..c02add99c0ce3 100644
          return 1;
  
      /* check if any of the streams in the playlist are needed */
-@@ -1522,17 +1524,13 @@ static int playlist_needed(struct playlist *pls)
+@@ -1577,17 +1576,13 @@ static int playlist_needed(struct playlist *pls)
      return 0;
  }
  
@@ -87,7 +87,7 @@ index 4ee142f0c4cc0..c02add99c0ce3 100644
      if (!v->needed)
          return AVERROR_EOF;
  
-@@ -1588,7 +1586,7 @@ static int read_data(void *opaque, uint8_t *buf, int buf_size)
+@@ -1643,7 +1638,7 @@ reload:
              av_log(v->parent, AV_LOG_WARNING, "The m3u8 list sequence may have been wrapped.\n");
          }
          if (v->cur_seq_no >= v->start_seq_no + v->n_segments) {
@@ -96,7 +96,7 @@ index 4ee142f0c4cc0..c02add99c0ce3 100644
                  return AVERROR_EOF;
              while (av_gettime_relative() - v->last_load_time < reload_interval) {
                  if (ff_check_interrupt(c->interrupt_callback))
-@@ -1599,9 +1597,35 @@ static int read_data(void *opaque, uint8_t *buf, int buf_size)
+@@ -1654,9 +1649,35 @@ reload:
              goto reload;
          }
  
@@ -134,7 +134,7 @@ index 4ee142f0c4cc0..c02add99c0ce3 100644
          /* load/update Media Initialization Section, if any */
          ret = update_init_section(v, seg);
          if (ret)
-@@ -1630,7 +1654,7 @@ static int read_data(void *opaque, uint8_t *buf, int buf_size)
+@@ -1685,7 +1706,7 @@ reload:
              } else {
                  segment_retries++;
              }
@@ -143,7 +143,7 @@ index 4ee142f0c4cc0..c02add99c0ce3 100644
          }
          segment_retries = 0;
          just_opened = 1;
-@@ -1692,6 +1716,110 @@ static int read_data(void *opaque, uint8_t *buf, int buf_size)
+@@ -1747,6 +1768,110 @@ reload:
      goto restart;
  }
  
@@ -254,7 +254,7 @@ index 4ee142f0c4cc0..c02add99c0ce3 100644
  static void add_renditions_to_variant(HLSContext *c, struct variant *var,
                                        enum AVMediaType type, const char *group_id)
  {
-@@ -1853,16 +1981,6 @@ static int64_t select_cur_seq_no(HLSContext *c, struct playlist *pls)
+@@ -1908,16 +2033,6 @@ static int64_t select_cur_seq_no(HLSContext *c, struct playlist *pls)
      return pls->start_seq_no;
  }
  
@@ -271,7 +271,7 @@ index 4ee142f0c4cc0..c02add99c0ce3 100644
  static void add_stream_to_programs(AVFormatContext *s, struct playlist *pls, AVStream *stream)
  {
      HLSContext *c = s->priv_data;
-@@ -2070,6 +2188,8 @@ static int hls_read_header(AVFormatContext *s)
+@@ -2141,6 +2256,8 @@ static int hls_read_header(AVFormatContext *s)
          highest_cur_seq_no = FFMAX(highest_cur_seq_no, pls->cur_seq_no);
      }
  
@@ -280,7 +280,7 @@ index 4ee142f0c4cc0..c02add99c0ce3 100644
      /* Open the demuxer for each playlist */
      for (i = 0; i < c->n_playlists; i++) {
          struct playlist *pls = c->playlists[i];
-@@ -2107,8 +2227,12 @@ static int hls_read_header(AVFormatContext *s)
+@@ -2178,8 +2295,12 @@ static int hls_read_header(AVFormatContext *s)
              return AVERROR(ENOMEM);
          }
  
@@ -295,7 +295,7 @@ index 4ee142f0c4cc0..c02add99c0ce3 100644
  
          /*
           * If encryption scheme is SAMPLE-AES, try to read  ID3 tags of
-@@ -2254,6 +2378,13 @@ static int hls_read_header(AVFormatContext *s)
+@@ -2324,6 +2445,13 @@ static int hls_read_header(AVFormatContext *s)
          if (pls->n_main_streams)
              av_dict_copy(&pls->main_streams[0]->metadata, pls->ctx->metadata, 0);
  
@@ -309,7 +309,7 @@ index 4ee142f0c4cc0..c02add99c0ce3 100644
          add_metadata_from_renditions(s, pls, AVMEDIA_TYPE_AUDIO);
          add_metadata_from_renditions(s, pls, AVMEDIA_TYPE_VIDEO);
          add_metadata_from_renditions(s, pls, AVMEDIA_TYPE_SUBTITLE);
-@@ -2296,6 +2427,8 @@ static int recheck_discard_flags(AVFormatContext *s, int first)
+@@ -2366,6 +2494,8 @@ static int recheck_discard_flags(AVFormatContext *s, int first)
              pls->input_read_done = 0;
              ff_format_io_close(pls->parent, &pls->input_next);
              pls->input_next_requested = 0;
@@ -318,7 +318,7 @@ index 4ee142f0c4cc0..c02add99c0ce3 100644
              pls->needed = 0;
              changed = 1;
              av_log(s, AV_LOG_INFO, "No longer receiving playlist %d\n", i);
-@@ -2363,7 +2496,10 @@ static int hls_read_packet(AVFormatContext *s, AVPacket *pkt)
+@@ -2433,7 +2563,10 @@ static int hls_read_packet(AVFormatContext *s, AVPacket *pkt)
                  int64_t ts_diff;
                  AVRational tb;
                  struct segment *seg = NULL;
@@ -330,8 +330,8 @@ index 4ee142f0c4cc0..c02add99c0ce3 100644
                  if (ret < 0) {
                      if (!avio_feof(&pls->pb.pub) && ret != AVERROR_EOF)
                          return ret;
-@@ -2559,7 +2695,10 @@ static int hls_read_seek(AVFormatContext *s, int stream_index,
-         /* Reset the pos, to let the mpegts/mov demuxer know we've seeked. */
+@@ -2629,7 +2762,10 @@ static int hls_read_seek(AVFormatContext *s, int stream_index,
+         /* Reset the pos, to let the mpegts demuxer know we've seeked. */
          pb->pos = 0;
          /* Flush the packet queue of the subdemuxer. */
 -        ff_read_frame_flush(pls->ctx);
@@ -342,13 +342,3 @@ index 4ee142f0c4cc0..c02add99c0ce3 100644
  
          /* Reset the init segment so it's re-fetched and served appropiately */
          pls->cur_init_section = NULL;
-@@ -2628,7 +2767,7 @@ static const AVOption hls_options[] = {
-         OFFSET(prefer_x_start), AV_OPT_TYPE_BOOL, { .i64 = 0 }, 0, 1, FLAGS},
-     {"allowed_extensions", "List of file extensions that hls is allowed to access",
-         OFFSET(allowed_extensions), AV_OPT_TYPE_STRING,
--        {.str = "3gp,aac,avi,ac3,eac3,flac,mkv,m3u8,m4a,m4s,m4v,mpg,mov,mp2,mp3,mp4,mpeg,mpegts,ogg,ogv,oga,ts,vob,wav"},
-+        {.str = "3gp,aac,avi,ac3,eac3,flac,mkv,m3u8,m4a,m4s,m4v,mpg,mov,mp2,mp3,mp4,mpeg,mpegts,ogg,ogv,oga,ts,vob,vtt,wav,webvtt"},
-         INT_MIN, INT_MAX, FLAGS},
-     {"extension_picky", "Be picky with all extensions matching",
-         OFFSET(extension_picky), AV_OPT_TYPE_BOOL, {.i64 = 1}, 0, 1, FLAGS},
-
