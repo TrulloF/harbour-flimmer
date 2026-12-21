@@ -27,6 +27,8 @@ Dialog {
             id: urlField
             width: parent.width
             focus: true
+            text: appWindow.clipboardUrl()
+            Component.onCompleted: selectAll()
             label: qsTr("Adresse")
             placeholderText: "https://… / ftp://… / sftp://…"
             inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText

@@ -54,4 +54,13 @@ CoverBackground {
             onTriggered: cover.player.togglePause()
         }
     }
+
+    // nothing open: go on with the last video
+    CoverActionList {
+        enabled: cover.player === null && appWindow.settings.recent !== "[]"
+        CoverAction {
+            iconSource: "image://theme/icon-cover-play"
+            onTriggered: appWindow.playLast()
+        }
+    }
 }

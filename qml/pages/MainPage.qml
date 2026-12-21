@@ -77,8 +77,9 @@ Page {
                 onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
             }
             MenuItem {
-                text: qsTr("Adresse öffnen")
-                onClicked: pageStack.push(Qt.resolvedUrl("OpenUrlDialog.qml"))
+                text: qsTr("Adresse aus der Zwischenablage abspielen")
+                visible: Clipboard.hasText && appWindow.clipboardUrl() !== ""
+                onClicked: appWindow.play(appWindow.clipboardUrl())
             }
         }
 

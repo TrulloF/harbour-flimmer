@@ -190,6 +190,21 @@ ApplicationWindow {
         }
     }
 
+    // the web address in the clipboard, or ""
+    function clipboardUrl() {
+        var text = Clipboard.hasText ? Clipboard.text.trim() : ""
+        return /^(https?|ftps?|sftp|rtsp|rtmps?|udp|mms):\/\/\S+$/i.test(text) ? text : ""
+    }
+
+    // cover action: go on with the last video
+    function playLast() {
+        var list = recentList()
+        if (list.length === 0)
+            return
+        activate()
+        playLater(completeUrl(list[0].url))
+    }
+
     function removeRecent(url) {
         settings.recent = JSON.stringify(recentList().filter(function (e) { return e.url !== url }))
     }

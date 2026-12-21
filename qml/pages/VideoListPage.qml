@@ -13,6 +13,7 @@ Page {
     allowedOrientations: Orientation.All
 
     property string sortMode: appWindow.settings.videoSort  // date, name, size, folder
+    readonly property var sortModes: ["date", "name", "size", "folder"]
     property string filter: ""
     property bool searching: false
     readonly property bool gridMode: !appWindow.settings.videoList
@@ -158,7 +159,23 @@ Page {
 
             PageHeader {
                 title: qsTr("Videos")
-                description: videoModel.count > 0 ? qsTr("%n Datei(en)", "", videoModel.count) : ""
+                description: videoModel.count > 0
+                             ? qsTr("%n Datei(en)", "", videoModel.count) : ""
+            }
+
+            ComboBox {
+                label: qsTr("Sortierung")
+                // assigned, not bound: ComboBox overwrites currentIndex, and
+                // grid and list have a header each
+                readonly property int mode: Math.max(0, page.sortModes.indexOf(page.sortMode))
+                onModeChanged: currentIndex = mode
+                currentIndex: 0
+                menu: ContextMenu {
+                    MenuItem { text: qsTr("Nach Datum"); onClicked: page.setSort("date") }
+                    MenuItem { text: qsTr("Nach Name"); onClicked: page.setSort("name") }
+                    MenuItem { text: qsTr("Nach Größe"); onClicked: page.setSort("size") }
+                    MenuItem { text: qsTr("Nach Ordner"); onClicked: page.setSort("folder") }
+                }
             }
 
             SearchField {

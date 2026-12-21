@@ -75,6 +75,7 @@ Dialog {
                 label: qsTr("Server")
                 placeholderText: "192.168.1.10"
                 text: dialog.server ? dialog.server.host : ""
+                focus: !dialog.server
                 inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
                 EnterKey.iconSource: "image://theme/icon-m-enter-next"
                 EnterKey.onClicked: portField.focus = true
@@ -134,5 +135,7 @@ Dialog {
                 text: qsTr("Das Passwort wird verschlüsselt in Sailfish Secrets gespeichert und ist an die Gerätesperre gebunden. Bei SFTP merkt sich Flimmer den Schlüssel des Servers beim ersten Verbinden und verbindet sich nicht, wenn er sich ändert.")
             }
         }
+
+        VerticalScrollDecorator { }
     }
 }
