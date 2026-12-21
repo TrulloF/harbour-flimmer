@@ -27,14 +27,37 @@ Page {
 
     ListModel { id: recentModel }
 
+    // Changes only the rows that differ, so that a removed row can close its
+    // gap and other rows keep their countdown.
     function reloadRecent() {
         var y = listView.contentY - listView.originY
-        recentModel.clear()
         var list = appWindow.recentList()
-        for (var i = 0; i < list.length; i++)
-            recentModel.append({ url: list[i].url, title: list[i].title || "" })
-        listView.contentY = listView.originY + y
-        listView.returnToBounds()
+        var reordered = false
+        var i, j
+        for (i = recentModel.count - 1; i >= 0; i--) {
+            for (j = 0; j < list.length && list[j].url !== recentModel.get(i).url; j++) { }
+            if (j === list.length)
+                recentModel.remove(i)
+        }
+        for (i = 0; i < list.length; i++) {
+            for (j = i; j < recentModel.count && recentModel.get(j).url !== list[i].url; j++) { }
+            if (j === recentModel.count) {
+                recentModel.insert(i, { url: list[i].url, title: list[i].title || "" })
+                reordered = true
+            } else {
+                if (j !== i) {
+                    recentModel.move(j, i, 1)
+                    reordered = true
+                }
+                recentModel.setProperty(i, "title", list[i].title || "")
+            }
+        }
+        if (recentModel.count > list.length)
+            recentModel.remove(list.length, recentModel.count - list.length)
+        if (reordered) {
+            listView.contentY = listView.originY + y
+            listView.returnToBounds()
+        }
     }
 
     Connections {
@@ -98,6 +121,15 @@ Page {
         delegate: ListItem {
             id: item
             contentHeight: Theme.itemSizeMedium
+            ListView.onRemove: animateRemoval(item)
+
+            // Not in the menu: its context is gone when the countdown ends.
+            function forget() {
+                var url = model.url
+                var app = appWindow
+                remorseDelete(function () { app.removeRecent(url) })
+            }
+
             menu: Component {
                 ContextMenu {
                     readonly property string path: Util.localPath(model.url)
@@ -105,7 +137,7 @@ Page {
 
                     MenuItem {
                         text: qsTr("Aus Verlauf entfernen")
-                        onClicked: item.remorseDelete(function () { appWindow.removeRecent(model.url) })
+                        onClicked: item.forget()
                     }
                     MenuItem {
                         visible: isFile
