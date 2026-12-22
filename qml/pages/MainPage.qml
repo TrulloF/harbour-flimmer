@@ -124,11 +124,11 @@ Page {
             contentHeight: Theme.itemSizeMedium
             ListView.onRemove: animateRemoval(item)
 
-            // Not in the menu: its context is gone when the countdown ends.
+            // Removing one entry needs no remorse timer: it only forgets the
+            // entry, the file stays. Clearing whole lists keeps one (user's
+            // rule, 2026-12-22).
             function forget() {
-                var url = model.url
-                var app = appWindow
-                remorseDelete(function () { app.removeRecent(url) })
+                appWindow.removeRecent(model.url)
             }
 
             menu: Component {
