@@ -1,6 +1,6 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
-import Nemo.Configuration 1.0
+import io.github.trullof 1.0
 import "pages"
 import "components"
 import "components/Util.js" as Util
@@ -16,9 +16,10 @@ ApplicationWindow {
     cover: Qt.resolvedUrl("cover/CoverPage.qml")
     allowedOrientations: defaultAllowedOrientations
 
-    ConfigurationGroup {
+    // ~/.config/io.github.trullof/harbour-flimmer/harbour-flimmer.conf; dconf up to 0.3.6
+    AppSettings {
         id: settings
-        path: "/apps/harbour-flimmer"
+        dconfPath: "/apps/harbour-flimmer"
 
         property bool pauseInBackground: true
         property bool fastDecoding: false

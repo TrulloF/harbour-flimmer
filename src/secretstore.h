@@ -9,7 +9,7 @@
 
 /*
  * Keeps server passwords in Sailfish Secrets (encrypted, bound to the device
- * lock) instead of in the app's plain dconf settings.
+ * lock) instead of in the app's plain settings file.
  *
  * The calls block for the few milliseconds the secrets daemon needs; the
  * collection unlocks together with the device (DeviceLockKeepUnlocked), so no

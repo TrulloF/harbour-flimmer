@@ -3,6 +3,7 @@
 #endif
 
 #include <sailfishapp.h>
+#include "appsettings.h"
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
@@ -42,6 +43,8 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     RemoteBrowser::setKnownHostsFile(dataDir + QStringLiteral("/known_hosts"));
     avformat_network_init();
 
+    // settings file of the app, the same type in all of our dconf-free apps
+    qmlRegisterType<AppSettings>("io.github.trullof", 1, 0, "AppSettings");
     qmlRegisterType<MpvObject>("harbour.flimmer", 1, 0, "MpvPlayer");
     qmlRegisterType<RemoteBrowser>("harbour.flimmer", 1, 0, "RemoteBrowser");
 
@@ -82,6 +85,7 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     // the mpv render context would be torn down and video would stop.
     view->setPersistentOpenGLContext(true);
     view->setPersistentSceneGraph(true);
+    view->rootContext()->setContextProperty(QStringLiteral("appVersion"), QStringLiteral(APP_VERSION));
     view->rootContext()->setContextProperty(QStringLiteral("startUrl"), startUrl);
     view->rootContext()->setContextProperty(QStringLiteral("secrets"), &secrets);
     view->rootContext()->setContextProperty(QStringLiteral("mediaInfo"), &mediaInfo);

@@ -1,7 +1,15 @@
 TARGET = harbour-flimmer
 
 CONFIG += sailfishapp
+# AppSettings reads the old dconf settings once (MGConfItem)
+PKGCONFIG += mlite5
 CONFIG += sailfishapp_i18n c++11
+
+# The version lives only in the spec (Version:). qmake runs in the build
+# engine, so it can read the spec from the source tree (shown on the About page).
+APP_VERSION = $$system("grep -m1 '^Version:' $$_PRO_FILE_PWD_/rpm/harbour-flimmer.spec | tr -s ' ' | cut -d' ' -f2 | tr -cd '[:alnum:].'")
+isEmpty(APP_VERSION): error("Could not read Version: from rpm/harbour-flimmer.spec")
+DEFINES += APP_VERSION=\\\"$$APP_VERSION\\\"
 QT += quick concurrent
 
 QMAKE_LFLAGS += -rdynamic
@@ -21,6 +29,7 @@ QMAKE_LFLAGS += -Wl,-rpath,$$FLIMMER_LIBDIR -Wl,--disable-new-dtags \
     -Wl,-rpath-link,$$FLIMMER_DEPS/lib
 
 SOURCES += src/harbour-flimmer.cpp \
+    src/appsettings.cpp \
     src/mpvobject.cpp \
     src/remotebrowser.cpp \
     src/secretstore.cpp \
@@ -30,6 +39,7 @@ SOURCES += src/harbour-flimmer.cpp \
     src/fileops.cpp
 
 HEADERS += src/mpvobject.h \
+    src/appsettings.h \
     src/remotebrowser.h \
     src/secretstore.h \
     src/thumbnailer.h \
