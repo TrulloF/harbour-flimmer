@@ -202,4 +202,18 @@ if need $MPV_STAMP; then
     done_pkg $MPV $MPV_STAMP
 fi
 
+# License texts of the bundled libraries, packed by the specs of Flimmer and
+# Mattscheibe into /usr/share/<app>/licenses. Cheap, so done on every run.
+LICDIR=$PREFIX/share/licenses
+rm -rf "$LICDIR"
+for name in $FFMPEG $DAV1D $LIBASS $UCHARDET $LIBSSH $MPV; do
+    tb=$(ls "$TARBALLS/$name".tar.* 2>/dev/null | head -1)
+    [ -n "$tb" ] || continue
+    mkdir -p "$LICDIR/$name"
+    tar -xf "$tb" -C "$LICDIR/$name" --strip-components=1 \
+        --wildcards --no-wildcards-match-slash \
+        '*/COPYING*' '*/LICENSE*' '*/LICENCE*' '*/Copyright' 2>/dev/null || true
+done
+log "license texts in $LICDIR"
+
 log "all dependencies present in $PREFIX"

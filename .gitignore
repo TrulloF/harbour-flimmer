@@ -19,3 +19,6 @@ translations/*.qm
 # Claude Code
 .claude/
 build-droidtest/
+
+# Local notes for Claude Code, not published
+CLAUDE.md

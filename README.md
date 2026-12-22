@@ -11,6 +11,8 @@ from the system ones (`.so.59`), so nothing on the system is replaced.
 
 ## Features
 
+- Hardware decoding of H.264, HEVC and VP9 (8-bit) through the phone's
+  Android decoders (droidmedia), with automatic software fallback
 - Practically every container and codec FFmpeg knows: HEVC, AV1 (dav1d), VP9,
   H.264, MPEG-2/4, VC-1, WMV, E-AC3, DTS, TrueHD, FLAC, Opus …
 - Subtitles: embedded and external SRT, ASS/SSA (full libass styling), WebVTT,
@@ -31,9 +33,16 @@ from the system ones (`.so.59`), so nothing on the system is replaced.
 |---|---|
 | `3rdparty/build-deps.sh` | builds dav1d, uchardet, libssh, libass, FFmpeg 6.1 and libmpv 0.36 |
 | `3rdparty/tarballs/` | source tarballs (not in git, see below) |
+| `3rdparty/ffmpeg-patches/` | patches applied to FFmpeg (HLS WebVTT subtitles, SFTP host key check, HLS defaults for mpv) |
+| `3rdparty/ffmpeg-droid/`, `src/droidglue.*` | FFmpeg decoders that use the phone's Android hardware decoders through droidmedia |
+| `3rdparty/droidmedia/include/` | droidmedia headers (Apache 2.0) |
 | `src/mpvobject.*` | QML item `MpvPlayer`: libmpv + OpenGL render API in a `QQuickFramebufferObject` |
 | `src/remotebrowser.*` | QML model `RemoteBrowser`: FTP/SFTP listing with FFmpeg's `avio_open_dir` |
+| `src/secretstore.*` | server passwords in Sailfish Secrets |
+| `src/thumbnailer.*`, `src/mediainfo.*` | previews and durations for the media library |
+| `src/fileops.*`, `src/filejobs.*` | copy, move and delete |
 | `qml/` | Silica UI |
+| `tests/` | tests for the file operations |
 
 mpv 0.36 is the last release that does not require libplacebo.
 
@@ -64,8 +73,21 @@ folder, or one of its `prefix/.stamp-*` files, to rebuild.
 
 ## Not yet done
 
-- Hardware decoding. Everything is decoded in software (NEON optimised). That
-  is fine for 1080p H.264/HEVC on current devices, but costs battery. Planned:
-  a hwdec path through droidmedia (the Android codecs that gst-droid uses).
+- Zero-copy rendering of hardware-decoded frames (they are copied today)
 - SMB and DLNA/UPnP sources
 - MPRIS, so headset buttons and the lock screen controls work
+
+## License
+
+Flimmer is free software under the GNU General Public License v3 (see `LICENSE`).
+
+It ships its own builds of these libraries; their license texts are installed
+to `/usr/share/harbour-flimmer/licenses`, and `3rdparty/build-deps.sh` with the
+patches in `3rdparty/` is the complete recipe to build them from the upstream
+sources listed above:
+
+- [mpv](https://mpv.io) 0.36 (GPL-2.0-or-later)
+- [FFmpeg](https://ffmpeg.org) 6.1 (LGPL-3.0-or-later as configured, with own patches)
+- [libass](https://github.com/libass/libass) (ISC), [dav1d](https://code.videolan.org/videolan/dav1d) (BSD-2-Clause),
+  [uchardet](https://www.freedesktop.org/wiki/Software/uchardet/) (MPL-1.1/GPL/LGPL), [libssh](https://www.libssh.org) (LGPL-2.1)
+- [droidmedia](https://github.com/sailfishos/droidmedia) headers (Apache-2.0, Jolla Ltd.)

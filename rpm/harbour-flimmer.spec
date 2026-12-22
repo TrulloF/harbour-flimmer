@@ -1,6 +1,6 @@
 Name:       harbour-flimmer
 Summary:    Lean video player based on libmpv and FFmpeg
-Version:    0.3.8
+Version:    0.3.9
 Release:    1
 Group:      Qt/Qt
 License:    GPLv3
@@ -69,6 +69,11 @@ for lib in libavcodec libavformat libavutil libavfilter libswscale libswresample
     cp -a $FLIMMER_DEPS/lib/$lib.so.* %{buildroot}%{privlib}/
 done
 chmod 755 %{buildroot}%{privlib}/*.so.*
+
+# license texts: the app's own and those of the bundled libraries
+mkdir -p %{buildroot}%{_datadir}/%{name}/licenses
+install -m 644 -p %{src_root}/LICENSE %{buildroot}%{_datadir}/%{name}/licenses/
+cp -r $FLIMMER_DEPS/share/licenses/. %{buildroot}%{_datadir}/%{name}/licenses/
 
 # QML
 mkdir -p %{buildroot}%{_datadir}/%{name}
