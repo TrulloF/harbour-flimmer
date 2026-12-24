@@ -170,6 +170,19 @@ Benutzt libmpv, FFmpeg und libssh.</source>
     </message>
 </context>
 <context>
+    <name>FileJobs</name>
+    <message>
+        <location filename="../src/filejobs.cpp" line="171"/>
+        <source>Hier kann nichts dauerhaft gespeichert werden. Bitte einen Ordner darin wählen, zum Beispiel „Videos“ oder „Downloads“, oder die Speicherkarte.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/filejobs.cpp" line="187"/>
+        <source>„%1“ konnte nicht mitgenommen werden: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FileMenu</name>
     <message>
         <location filename="../qml/components/FileMenu.qml" line="11"/>
@@ -184,6 +197,166 @@ Benutzt libmpv, FFmpeg und libssh.</source>
     <message>
         <location filename="../qml/components/FileMenu.qml" line="19"/>
         <source>Löschen</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileOps</name>
+    <message>
+        <location filename="../src/fileops.cpp" line="67"/>
+        <location filename="../src/fileops.cpp" line="151"/>
+        <location filename="../src/fileops.cpp" line="244"/>
+        <location filename="../src/fileops.cpp" line="306"/>
+        <source>Abgebrochen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="78"/>
+        <location filename="../src/fileops.cpp" line="90"/>
+        <source>Ordner %1 kann nicht gelesen werden: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="118"/>
+        <location filename="../src/fileops.cpp" line="129"/>
+        <source>%1 wurde inzwischen geändert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="122"/>
+        <source>%1 ist ein eingehängtes Laufwerk</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="226"/>
+        <location filename="../src/fileops.cpp" line="237"/>
+        <source>%1 kann nicht gelesen werden: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="228"/>
+        <location filename="../src/fileops.cpp" line="248"/>
+        <source>%1 wurde während des Kopierens geändert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="231"/>
+        <source>%1 kann nicht geschrieben werden: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="241"/>
+        <location filename="../src/fileops.cpp" line="250"/>
+        <location filename="../src/fileops.cpp" line="254"/>
+        <location filename="../src/fileops.cpp" line="479"/>
+        <source>Schreiben fehlgeschlagen: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="292"/>
+        <location filename="../src/fileops.cpp" line="300"/>
+        <source>Die Kopie kann nicht geprüft werden: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="302"/>
+        <location filename="../src/fileops.cpp" line="470"/>
+        <source>Die Kopie von %1 stimmt nicht mit dem Original überein</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="367"/>
+        <source>Systemordner können nicht verschoben oder gelöscht werden.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="369"/>
+        <source>Der persönliche Ordner kann nicht verschoben oder gelöscht werden.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="372"/>
+        <source>Die eingehängten Laufwerke können nicht geprüft werden.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="386"/>
+        <source>Hier ist ein Laufwerk eingehängt (%1). Es muss zuerst getrennt werden.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="400"/>
+        <source>%1 gibt es nicht mehr.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="402"/>
+        <source>Den Zielordner %1 gibt es nicht.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="407"/>
+        <source>Ein Ordner kann nicht in sich selbst kopiert oder verschoben werden.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="410"/>
+        <source>„%1“ liegt schon in diesem Ordner.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="423"/>
+        <source>„%1“ kann nicht verschoben werden: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="426"/>
+        <source>„%1“ kann nicht verschoben werden, weil das Original nicht gelöscht werden darf.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="437"/>
+        <source>%1 ist keine gewöhnliche Datei und kann nicht kopiert werden.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="442"/>
+        <source>Am Ziel ist nicht genug Platz.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="447"/>
+        <source>In den Ordner %1 kann nicht geschrieben werden: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="455"/>
+        <source>Ordner kann nicht angelegt werden: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="459"/>
+        <source>Die Verknüpfung %1 kann am Ziel nicht angelegt werden: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="483"/>
+        <source>Die Kopie kann nicht an ihren Platz gebracht werden: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="507"/>
+        <source>„%1“ wurde kopiert, aber das Ziel meldet einen Fehler. Das Original bleibt erhalten.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="515"/>
+        <source>„%1“ wurde vollständig kopiert, aber das Original konnte nicht ganz gelöscht werden: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/fileops.cpp" line="534"/>
+        <source> (%1 von %2 Einträgen sind schon gelöscht)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

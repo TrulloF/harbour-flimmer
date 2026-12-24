@@ -1,7 +1,9 @@
 """Copies the shared file actions (copy, move, delete) from Flimmer to the other apps.
 
 Flimmer holds the master copy. Apps without translation files get the German
-strings without qsTr(). Run it after changing one of the shared files.
+strings without qsTr() in QML (the C++ texts go through
+QCoreApplication::translate, which shows them unchanged without a translation).
+Run it after changing one of the shared files.
 """
 import os
 import re
@@ -13,7 +15,7 @@ QML = "qml/components/FileActions.qml"
 APPS = {  # app: has qsTr translations
     "harbour-mattscheibe": False,
     "harbour-klangfont": True,
-    "harbour-klangfaenger": False,
+    "harbour-klangfaenger": True,
 }
 
 
