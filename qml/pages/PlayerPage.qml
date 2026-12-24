@@ -6,6 +6,7 @@ import harbour.flimmer 1.0
 import "../components/Util.js" as Util
 
 Page {
+    objectName: "playerPage"
     id: page
 
     property string url

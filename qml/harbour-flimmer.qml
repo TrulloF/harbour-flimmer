@@ -216,6 +216,14 @@ ApplicationWindow {
     // url: what to play; playlist: optional list of URLs it belongs to;
     // subtitles: optional {videoUrl: [subtitleUrl, ...]}
     function play(url, playlist, subtitles) {
+        // One player at a time: a file opened from another app while a video
+        // plays replaces that player, as if going back and opening the file.
+        var old = pageStack.find(function(page) { return page.objectName === "playerPage" })
+        if (old) {
+            var below = pageStack.previousPage(old)
+            if (below)
+                pageStack.pop(below, PageStackAction.Immediate)
+        }
         pageStack.push(Qt.resolvedUrl("pages/PlayerPage.qml"), {
                            url: url,
                            playlist: playlist && playlist.length ? playlist : [url],
@@ -242,8 +250,19 @@ ApplicationWindow {
         }
     }
 
+    // A file opened from another app (file manager, "Open with") while
+    // Flimmer runs: bring Flimmer to the front and play it.
+    Connections {
+        target: openRequests
+        onOpenRequested: {
+            appWindow.activate()
+            appWindow.playLater(url)
+        }
+    }
+
     Component.onCompleted: {
         migratePasswords()
+        var startUrl = openRequests.takePending()
         if (startUrl)
             playLater(startUrl)
     }

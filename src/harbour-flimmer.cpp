@@ -25,6 +25,7 @@ extern "C" {
 #include "thumbnailer.h"
 #include "mediainfo.h"
 #include "filejobs.h"
+#include "openrequests.h"
 
 Q_DECL_EXPORT int main(int argc, char *argv[])
 {
@@ -48,19 +49,11 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     qmlRegisterType<MpvObject>("harbour.flimmer", 1, 0, "MpvPlayer");
     qmlRegisterType<RemoteBrowser>("harbour.flimmer", 1, 0, "RemoteBrowser");
 
-    // File or URL given on the command line ("Open with" from other apps).
-    QString startUrl;
-    const QStringList args = app->arguments();
-    for (int i = 1; i < args.size(); ++i) {
-        const QString &a = args.at(i);
-        if (a.startsWith('-'))
-            continue;
-        if (a.contains(QLatin1String("://")))
-            startUrl = a.startsWith(QLatin1String("file://")) ? QUrl(a).toLocalFile() : a;
-        else
-            startUrl = QDir::current().absoluteFilePath(a);
-        break;
-    }
+    // Files to play: the command line ("Open with" when started that way) and
+    // D-Bus openUrl(), which also reaches an already running Flimmer.
+    OpenRequests openRequests;
+    openRequests.openUrl(app->arguments().mid(1));
+    openRequests.registerOnBus();
 
     // declared before the view, so they outlive the QML engine
     SecretStore secrets;
@@ -86,7 +79,7 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     view->setPersistentOpenGLContext(true);
     view->setPersistentSceneGraph(true);
     view->rootContext()->setContextProperty(QStringLiteral("appVersion"), QStringLiteral(APP_VERSION));
-    view->rootContext()->setContextProperty(QStringLiteral("startUrl"), startUrl);
+    view->rootContext()->setContextProperty(QStringLiteral("openRequests"), &openRequests);
     view->rootContext()->setContextProperty(QStringLiteral("secrets"), &secrets);
     view->rootContext()->setContextProperty(QStringLiteral("mediaInfo"), &mediaInfo);
     view->rootContext()->setContextProperty(QStringLiteral("fileJobs"), &fileJobs);
