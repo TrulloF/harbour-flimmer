@@ -434,6 +434,14 @@ Uses libmpv, FFmpeg and libssh.</translation>
         <translation>Recently played</translation>
     </message>
     <message>
+        <source>Zu Ende abgespielt</source>
+        <translation>Played to the end</translation>
+    </message>
+    <message>
+        <source>%1 von %2</source>
+        <translation>%1 of %2</translation>
+    </message>
+    <message>
         <location filename="../qml/pages/MainPage.qml" line="140"/>
         <source>Aus Verlauf entfernen</source>
         <translation>Remove from history</translation>

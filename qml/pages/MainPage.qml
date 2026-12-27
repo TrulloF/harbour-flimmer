@@ -27,6 +27,17 @@ Page {
 
     ListModel { id: recentModel }
 
+    // the row of a history entry; picture is empty for local videos
+    function recentRow(entry) {
+        return {
+            url: entry.url,
+            title: entry.title || "",
+            position: entry.position || 0,
+            duration: entry.duration || 0,
+            picture: Util.localPath(entry.url) ? "" : recentPictures.source(entry.url)
+        }
+    }
+
     // Changes only the rows that differ, so that a removed row can close its
     // gap and other rows keep their countdown.
     function reloadRecent() {
@@ -42,14 +53,14 @@ Page {
         for (i = 0; i < list.length; i++) {
             for (j = i; j < recentModel.count && recentModel.get(j).url !== list[i].url; j++) { }
             if (j === recentModel.count) {
-                recentModel.insert(i, { url: list[i].url, title: list[i].title || "" })
+                recentModel.insert(i, recentRow(list[i]))
                 reordered = true
             } else {
                 if (j !== i) {
                     recentModel.move(j, i, 1)
                     reordered = true
                 }
-                recentModel.setProperty(i, "title", list[i].title || "")
+                recentModel.set(i, recentRow(list[i]))
             }
         }
         if (recentModel.count > list.length)
@@ -65,6 +76,14 @@ Page {
         onRecentChanged: page.reloadRecent()
     }
     Component.onCompleted: reloadRecent()
+
+    // the player saves its last picture while its page closes
+    onStatusChanged: if (status === PageStatus.Active) pictureTimer.restart()
+    Timer {
+        id: pictureTimer
+        interval: 700
+        onTriggered: page.reloadRecent()
+    }
 
     SilicaListView {
         id: listView
@@ -129,7 +148,10 @@ Page {
 
         delegate: ListItem {
             id: item
-            contentHeight: Theme.itemSizeMedium
+            contentHeight: Math.max(preview.height, textColumn.height) + 2 * Theme.paddingMedium
+            readonly property bool finished: model.duration > 0 && model.position >= model.duration
+            // the player does not offer to resume in the first seconds either
+            readonly property bool started: model.duration > 0 && model.position >= 5
             ListView.onRemove: animateRemoval(item)
 
             // Removing one entry needs no remorse timer: it only forgets the
@@ -167,10 +189,23 @@ Page {
             }
             onClicked: appWindow.play(appWindow.completeUrl(model.url))
 
+            VideoPreview {
+                id: preview
+                x: Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                width: Theme.itemSizeExtraLarge
+                height: Math.round(width * 9 / 16)
+                path: Util.localPath(model.url)
+                picture: model.picture
+                progress: item.started ? model.position / model.duration : 0
+                highlighted: item.highlighted
+            }
+
             Column {
+                id: textColumn
                 anchors {
-                    left: parent.left; right: parent.right
-                    leftMargin: Theme.horizontalPageMargin; rightMargin: Theme.horizontalPageMargin
+                    left: preview.right; right: parent.right
+                    leftMargin: Theme.paddingMedium; rightMargin: Theme.horizontalPageMargin
                     verticalCenter: parent.verticalCenter
                 }
                 Label {
@@ -185,6 +220,16 @@ Page {
                     font.pixelSize: Theme.fontSizeExtraSmall
                     truncationMode: TruncationMode.Elide
                     elide: Text.ElideMiddle
+                    color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
+                }
+                Label {
+                    width: parent.width
+                    visible: item.started
+                    text: item.finished ? qsTr("Zu Ende abgespielt")
+                                        : qsTr("%1 von %2").arg(Util.formatTime(model.position))
+                                                           .arg(Util.formatTime(model.duration))
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    truncationMode: TruncationMode.Fade
                     color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
                 }
             }

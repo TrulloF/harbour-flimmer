@@ -15,6 +15,7 @@ ApplicationWindow {
     initialPage: Component { MainPage { } }
     cover: Qt.resolvedUrl("cover/CoverPage.qml")
     allowedOrientations: defaultAllowedOrientations
+    _defaultPageOrientations: Orientation.All // the about page is portrait only otherwise
 
     // ~/.config/io.github.trullof/harbour-flimmer/harbour-flimmer.conf; dconf up to 0.3.6
     AppSettings {
@@ -32,8 +33,10 @@ ApplicationWindow {
         property bool showAllFiles: false
         property bool videoList: false        // list instead of thumbnail grid
         property string videoSort: "date"    // date, name, size, folder
-        // JSON: [{url, title, time}]; URLs never contain passwords
+        // JSON: [{url, title, time, position, duration}], times of the video
+        // in seconds; URLs never contain passwords
         property string recent: "[]"
+        onRecentChanged: recentPictures.keepOnly(appWindow.recentList().map(function (e) { return e.url }))
         // JSON: [{name, scheme, host, port, user, path}]; passwords are in
         // Sailfish Secrets under Util.serverKey(server)
         property string servers: "[]"
@@ -170,12 +173,14 @@ ApplicationWindow {
     function addRecent(url, title) {
         url = stripPassword(url)
         var old = recentList()
-        var keepTitle = ""
+        var entry = { url: url, title: "" }
         var list = old.filter(function (e) {
-            if (e.url === url) keepTitle = e.title
+            if (e.url === url) entry = e
             return e.url !== url
         })
-        list.unshift({ url: url, title: title || keepTitle || "", time: Date.now() })
+        entry.title = title || entry.title || ""
+        entry.time = Date.now()
+        list.unshift(entry)
         settings.recent = JSON.stringify(list.slice(0, 40))
     }
 
@@ -188,6 +193,24 @@ ApplicationWindow {
                 settings.recent = JSON.stringify(list)
                 return
             }
+        }
+    }
+
+    // how far the video was played; position = duration when it was finished
+    function setRecentProgress(url, position, duration) {
+        url = Util.splitCredentials(url).base
+        position = Math.floor(position)
+        duration = Math.floor(duration)
+        var list = recentList()
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].url !== url)
+                continue
+            if (list[i].position !== position || list[i].duration !== duration) {
+                list[i].position = position
+                list[i].duration = duration
+                settings.recent = JSON.stringify(list)
+            }
+            return
         }
     }
 

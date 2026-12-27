@@ -19,6 +19,7 @@ from the system ones (`.so.59`), so nothing on the system is replaced.
   PGS, DVD/DVB, with charset detection (uchardet), delay, size and position.
   External files with the same name next to the video are loaded automatically,
   also on FTP/SFTP.
+- "Recently played" list with preview picture and how far each video was played
 - Audio and subtitle track selection, preferring the system language, then English
 - Sources: local files (media library or file browser), HTTP(S), HLS, DASH,
   FTP, SFTP, RTSP, RTMP, UDP; an FTP/SFTP browser with saved servers;

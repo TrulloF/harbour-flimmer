@@ -55,9 +55,35 @@ Page {
         hideTimer.restart()
     }
 
+    // the file that is open in the player; url is already the next one while
+    // the page asks where to start
+    property string openUrl: ""
+
+    // Notes for "recently played" how far the video was watched, and the
+    // picture of videos on servers.
+    function remember() {
+        if (!openUrl || !player.loaded)
+            return
+        if (player.duration > 0)
+            appWindow.setRecentProgress(openUrl, player.eof ? player.duration : player.position, player.duration)
+        if (!player.eof && !Util.localPath(openUrl))
+            player.saveFrame(recentPictures.newFileFor(Util.splitCredentials(openUrl).base))
+    }
+
+    onStatusChanged: if (status === PageStatus.Deactivating) remember()
+
+    // in case the app ends without leaving the page
+    Timer {
+        interval: 10000
+        running: page.openUrl !== "" && player.loaded && !player.paused && !player.buffering
+        onTriggered: page.remember()
+    }
+
     function playIndex(i) {
         if (i < 0 || i >= playlist.length)
             return
+        remember()
+        openUrl = ""
         playlistIndex = i
         url = playlist[i]
         errorText = ""
@@ -102,8 +128,10 @@ Page {
             bottomMargin: page.videoMargin("bottom")
         }
 
+        onPausedChanged: if (paused) page.remember()
         onFileLoaded: {
             page.errorText = ""
+            page.openUrl = page.url
             var subs = page.subtitleMap[page.url]
             if (subs) {
                 for (var i = 0; i < subs.length; i++)
@@ -116,6 +144,7 @@ Page {
             page.showControls()
         }
         onEndReached: {
+            page.remember()
             if (appWindow.settings.autoNext && page.hasNext)
                 page.playIndex(page.playlistIndex + 1)
             else
@@ -132,6 +161,7 @@ Page {
         playIndex(Math.max(0, playlist.indexOf(url)))
     }
     Component.onDestruction: {
+        remember()
         if (appWindow.player === player)
             appWindow.player = null
     }
@@ -143,6 +173,8 @@ Page {
     Connections {
         target: Qt.application
         onActiveChanged: {
+            if (!Qt.application.active)
+                page.remember()
             if (!Qt.application.active && appWindow.settings.pauseInBackground && player.loaded)
                 player.paused = true
             // video output may have been lost while the app was hidden

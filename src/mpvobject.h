@@ -112,6 +112,8 @@ public:
     // mpv's resume file of a path or URL; also used when a file is moved or deleted
     static QString watchLaterFile(const QString &url);
     Q_INVOKABLE void stop();
+    // saves the current frame (without subtitles) as JPEG, in the background
+    Q_INVOKABLE void saveFrame(const QString &file);
     // Selects the video track again if mpv switched video off (lost video output).
     Q_INVOKABLE void restoreVideo(bool force = false);
     Q_INVOKABLE void togglePause();

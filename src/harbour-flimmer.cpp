@@ -26,6 +26,7 @@ extern "C" {
 #include "mediainfo.h"
 #include "filejobs.h"
 #include "openrequests.h"
+#include "recentpictures.h"
 
 Q_DECL_EXPORT int main(int argc, char *argv[])
 {
@@ -59,6 +60,7 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     SecretStore secrets;
     MediaInfo mediaInfo;
     FileJobs fileJobs;
+    RecentPictures recentPictures;
     // the position to resume at follows a moved file and goes with a deleted one
     QObject::connect(&fileJobs, &FileJobs::finished,
                      [](const QString &op, const QString &path, const QString &target, bool ok) {
@@ -83,6 +85,7 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     view->rootContext()->setContextProperty(QStringLiteral("secrets"), &secrets);
     view->rootContext()->setContextProperty(QStringLiteral("mediaInfo"), &mediaInfo);
     view->rootContext()->setContextProperty(QStringLiteral("fileJobs"), &fileJobs);
+    view->rootContext()->setContextProperty(QStringLiteral("recentPictures"), &recentPictures);
     view->engine()->addImageProvider(QStringLiteral("flimmerthumb"), new Thumbnailer); // engine owns it
     view->setSource(SailfishApp::pathToMainQml());
     view->showFullScreen();

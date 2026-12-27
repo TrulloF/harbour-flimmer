@@ -453,6 +453,12 @@ void MpvObject::stop()
     commandAsync({ "stop" });
 }
 
+void MpvObject::saveFrame(const QString &file)
+{
+    if (m_loaded && m_lastVideoId > 0)
+        commandAsync({ "screenshot-to-file", file, "video" });
+}
+
 void MpvObject::saveWatchLater()
 {
     if (m_loaded && !m_eof && m_duration > 0)

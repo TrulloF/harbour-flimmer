@@ -31,6 +31,7 @@ QMAKE_LFLAGS += -Wl,-rpath,$$FLIMMER_LIBDIR -Wl,--disable-new-dtags \
 SOURCES += src/harbour-flimmer.cpp \
     src/appsettings.cpp \
     src/mpvobject.cpp \
+    src/recentpictures.cpp \
     src/remotebrowser.cpp \
     src/secretstore.cpp \
     src/thumbnailer.cpp \
@@ -41,6 +42,7 @@ SOURCES += src/harbour-flimmer.cpp \
 
 HEADERS += src/mpvobject.h \
     src/appsettings.h \
+    src/recentpictures.h \
     src/remotebrowser.h \
     src/secretstore.h \
     src/thumbnailer.h \

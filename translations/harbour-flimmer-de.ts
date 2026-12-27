@@ -433,6 +433,14 @@ Benutzt libmpv, FFmpeg und libssh.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Zu Ende abgespielt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 von %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../qml/pages/MainPage.qml" line="140"/>
         <source>Aus Verlauf entfernen</source>
         <translation type="unfinished"></translation>
