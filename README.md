@@ -34,6 +34,7 @@ from the system ones (`.so.59`), so nothing on the system is replaced.
 | `3rdparty/build-deps.sh` | builds dav1d, uchardet, libssh, libass, FFmpeg 6.1 and libmpv 0.36 |
 | `3rdparty/tarballs/` | source tarballs (not in git, see below) |
 | `3rdparty/ffmpeg-patches/` | patches applied to FFmpeg (HLS WebVTT subtitles, SFTP host key check, HLS defaults for mpv) |
+| `3rdparty/mpv-patches/` | patch applied to mpv (subtitles stay on the screen when the video is cropped) |
 | `3rdparty/ffmpeg-droid/`, `src/droidglue.*` | FFmpeg decoders that use the phone's Android hardware decoders through droidmedia |
 | `3rdparty/droidmedia/include/` | droidmedia headers (Apache 2.0) |
 | `src/mpvobject.*` | QML item `MpvPlayer`: libmpv + OpenGL render API in a `QQuickFramebufferObject` |

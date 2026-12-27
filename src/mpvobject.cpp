@@ -260,6 +260,7 @@ MpvObject::MpvObject(QQuickItem *parent)
     opt("sub-scale-by-window", "no");
     opt("sub-use-margins", "no");
     opt("sub-ass-force-margins", "no");
+    // (setFillMode() turns both on while the picture is cropped.)
     opt("sub-font-size", "52");
     opt("sub-border-size", "3");
 
@@ -279,6 +280,14 @@ MpvObject::MpvObject(QQuickItem *parent)
 
     if (mpv_initialize(m_mpv) < 0)
         qFatal("[flimmer] could not initialize mpv");
+
+    // The fill mode belongs to the player page, not to the file: do not save it
+    // with the position. (mpv has no "-remove" for options set through the API.)
+    for (const char *name : { "panscan", "sub-use-margins", "sub-ass-force-margins" }) {
+        const char *cmd[] = { "change-list", "watch-later-options", "remove", name, nullptr };
+        if (mpv_command(m_mpv, cmd) < 0)
+            qWarning() << "[flimmer] could not exclude from saved positions:" << name;
+    }
 
     const struct { Prop id; const char *name; } observed[] = {
         { P_MediaTitle, "media-title" },
@@ -568,9 +577,20 @@ void MpvObject::setFillMode(FillMode mode)
     if (mode == m_fillMode)
         return;
     m_fillMode = mode;
-    setOption(QStringLiteral("keepaspect"), mode != Stretch);
-    setOption(QStringLiteral("panscan"), mode == Crop ? 1.0 : 0.0);
+    applyFillMode();
     emit fillModeChanged();
+}
+
+void MpvObject::applyFillMode()
+{
+    const bool crop = m_fillMode == Crop;
+    setOption(QStringLiteral("keepaspect"), m_fillMode != Stretch);
+    setOption(QStringLiteral("panscan"), crop ? 1.0 : 0.0);
+    // A cropped picture ends outside the screen, and subtitles placed relative
+    // to it would too: place them relative to the screen then. For image
+    // subtitles 3rdparty/mpv-patches makes mpv follow sub-use-margins as well.
+    setOption(QStringLiteral("sub-use-margins"), crop);
+    setOption(QStringLiteral("sub-ass-force-margins"), crop);
 }
 
 // ---------------------------------------------------------------- events
@@ -592,6 +612,7 @@ void MpvObject::processEvents()
             break;
         }
         case MPV_EVENT_FILE_LOADED:
+            applyFillMode(); // positions saved up to 0.3.11 bring their own panscan
             emit fileLoaded();
             break;
         case MPV_EVENT_END_FILE: {

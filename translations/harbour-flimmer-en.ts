@@ -364,6 +364,16 @@ Uses libmpv, FFmpeg and libssh.</translation>
 <context>
     <name>MainPage</name>
     <message>
+        <location filename="../qml/pages/MainPage.qml" line="77"/>
+        <source>Verlauf löschen</source>
+        <translation>Clear history</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MainPage.qml" line="79"/>
+        <source>Verlauf gelöscht</source>
+        <translation>History cleared</translation>
+    </message>
+    <message>
         <location filename="../qml/pages/MainPage.qml" line="22"/>
         <source>Datei wählen</source>
         <translation>Choose file</translation>

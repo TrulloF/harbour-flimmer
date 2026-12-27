@@ -363,6 +363,16 @@ Benutzt libmpv, FFmpeg und libssh.</source>
 <context>
     <name>MainPage</name>
     <message>
+        <location filename="../qml/pages/MainPage.qml" line="77"/>
+        <source>Verlauf löschen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MainPage.qml" line="79"/>
+        <source>Verlauf gelöscht</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../qml/pages/MainPage.qml" line="22"/>
         <source>Datei wählen</source>
         <translation type="unfinished"></translation>

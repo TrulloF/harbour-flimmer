@@ -37,8 +37,9 @@ LIBASS=libass-0.17.3
 UCHARDET=uchardet-0.0.8
 LIBSSH=libssh-0.11.5
 MPV=mpv-0.36.0
-# mpv is built again for every FFmpeg version
-MPV_STAMP=$MPV-$FFMPEG
+# mpv is built again for every FFmpeg version; bump when 3rdparty/mpv-patches
+# changes
+MPV_STAMP=$MPV-$FFMPEG-p2
 
 if [ "${1:-}" = "--prefix" ]; then
     echo "$PREFIX"
@@ -180,6 +181,10 @@ fi
 if need $MPV_STAMP; then
     log "building $MPV"
     unpack $MPV
+    for p in "$HERE"/mpv-patches/*.patch; do
+        log "applying $(basename "$p")"
+        patch -p1 --no-backup-if-mismatch < "$p"
+    done
     meson setup _build --prefix="$PREFIX" --libdir=lib --buildtype=release \
         -Dlibmpv=true -Dcplayer=false -Dtests=false -Dbuild-date=false \
         -Dgl=enabled -Dplain-gl=enabled -Dpulse=enabled \

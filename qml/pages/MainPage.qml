@@ -72,6 +72,14 @@ Page {
         model: recentModel
 
         PullDownMenu {
+            // at the top, farthest from the finger, so it is not hit by accident
+            MenuItem {
+                text: qsTr("Verlauf löschen")
+                visible: recentModel.count > 0
+                onClicked: Remorse.popupAction(page, qsTr("Verlauf gelöscht"), function () {
+                    appWindow.settings.recent = "[]"
+                })
+            }
             MenuItem {
                 text: qsTr("Einstellungen")
                 onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))

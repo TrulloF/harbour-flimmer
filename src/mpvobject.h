@@ -160,6 +160,7 @@ private slots:
 private:
     friend class MpvRenderer;
 
+    void applyFillMode();
     void handlePropertyChange(int id, const mpv_node *node);
     void updateTracks(const QVariantList &list);
     void saveWatchLater();

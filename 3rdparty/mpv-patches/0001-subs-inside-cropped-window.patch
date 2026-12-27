@@ -1,0 +1,54 @@
+Subtitles with sub-use-margins while panscan crops the video: keep image
+subtitles (PGS, DVD, DVB) on the screen, keep the text size, and keep text
+a bit away from the edge of the screen.
+
+diff --git a/sub/sd_ass.c b/sub/sd_ass.c
+index e4e5652..c08c902 100644
+--- a/sub/sd_ass.c
++++ b/sub/sd_ass.c
+@@ -419,7 +419,18 @@ static void configure_ass(struct sd *sd, struct mp_osd_res *dim,
+         double factor = dim->h / 720.0;
+         if (factor != 0.0)
+             set_font_scale /= factor;
++        // Cropped video (panscan): libass fits the text into the window when
++        // it uses the margins. Undo that for the size, which is meant to be
++        // independent of the window.
++        double vidw = dim->w - (dim->ml + dim->mr);
++        double vidh = dim->h - (dim->mt + dim->mb);
++        if (set_use_margins && dim->w > 0 && dim->h > 0)
++            set_font_scale *= MPMAX(1.0, MPMAX(vidw / dim->w, vidh / dim->h));
+     }
++    // Cropped video: the text sits at the edge of the screen instead of the
++    // picture, so keep some more distance (percent of the window height).
++    if (set_use_margins && (dim->ml < 0 || dim->mr < 0 || dim->mt < 0 || dim->mb < 0))
++        set_sub_pos += 5;
+     ass_set_use_margins(priv, set_use_margins);
+     ass_set_line_position(priv, set_sub_pos);
+     ass_set_shaper(priv, opts->ass_shaper);
+diff --git a/sub/sd_lavc.c b/sub/sd_lavc.c
+index 50d3f2b..01965f8 100644
+--- a/sub/sd_lavc.c
++++ b/sub/sd_lavc.c
+@@ -452,6 +452,22 @@ static struct sub_bitmaps *get_bitmaps(struct sd *sd, struct mp_osd_res d,
+         video_par = -1;
+     if (opts->stretch_image_subs)
+         d.ml = d.mr = d.mt = d.mb = 0;
++    // Cropped video (panscan): with sub-use-margins, scale the subtitle canvas
++    // into the window and put it at the bottom, instead of letting it extend
++    // past the window like the video does.
++    int vidw = d.w - d.ml - d.mr;
++    int vidh = d.h - d.mt - d.mb;
++    if (opts->sub_use_margins && vidw > 0 && vidh > 0 &&
++        (d.ml < 0 || d.mr < 0 || d.mt < 0 || d.mb < 0))
++    {
++        double scale = MPMIN(1.0, MPMIN(d.w / (double)vidw, d.h / (double)vidh));
++        int subw = vidw * scale;
++        int subh = vidh * scale;
++        d.ml = (d.w - subw) / 2;
++        d.mr = d.w - subw - d.ml;
++        d.mt = d.h - subh;
++        d.mb = 0;
++    }
+     int w = priv->avctx->width;
+     int h = priv->avctx->height;
+     if (w <= 0 || h <= 0 || opts->image_subs_video_res) {
