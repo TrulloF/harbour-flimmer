@@ -50,6 +50,7 @@ HEADERS += src/mpvobject.h \
     src/openrequests.h
 
 DISTFILES += qml/harbour-flimmer.qml \
+    qml/icons/*.svg \
     qml/cover/CoverPage.qml \
     qml/pages/*.qml \
     qml/components/*.qml \

@@ -3,6 +3,7 @@ import Sailfish.Silica 1.0
 import Nemo.KeepAlive 1.2
 import Nemo.Configuration 1.0
 import harbour.flimmer 1.0
+import "../components"
 import "../components/Util.js" as Util
 
 Page {
@@ -159,17 +160,22 @@ Page {
 
     // ------------------------------------------------------------ gestures
 
-    MouseArea {
+    SwipeSeek {
         id: gestures
         anchors.fill: parent
+        mpv: player
+        // with the controls shown, a horizontal swipe is the page's back gesture
+        seekEnabled: !page.controlsVisible
 
         property int seekSum: 0
         property bool doubleTapped: false
 
         // Single tap toggles the controls; double tap left/right seeks,
         // double tap in the middle toggles pause. Further taps on the same
-        // side keep seeking.
+        // side keep seeking. A horizontal swipe seeks (SwipeSeek).
         onClicked: {
+            if (swiped)
+                return
             if (tapTimer.running) {
                 tapTimer.restart()
                 handleDoubleTap(mouse.x)
@@ -440,7 +446,7 @@ Page {
 
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: Theme.paddingLarge
+                    spacing: 2 * Theme.paddingLarge
 
                     IconButton {
                         icon.source: "image://theme/icon-m-previous"
@@ -450,13 +456,20 @@ Page {
                         onClicked: page.playIndex(page.playlistIndex - 1)
                     }
                     IconButton {
-                        icon.source: "image://theme/icon-m-speaker"
+                        // audio tracks and subtitles
+                        icon.source: Qt.resolvedUrl("../icons/tracks.svg")
+                        icon.sourceSize { width: Math.round(Theme.iconSizeMedium * 1.15); height: Math.round(Theme.iconSizeMedium * 1.15) }
                         icon.color: "white"
                         onClicked: pageStack.push(Qt.resolvedUrl("TracksPage.qml"), { player: player })
                     }
                     IconButton {
                         id: fillButton
-                        icon.source: "image://theme/icon-m-scale"
+                        // the icon shows the active mode: Einpassen, Ausfüllen, Strecken
+                        icon.source: Qt.resolvedUrl("../icons/"
+                            + (player.fillMode === MpvPlayer.Crop ? "fill-crop"
+                               : player.fillMode === MpvPlayer.Stretch ? "fill-stretch"
+                               : "fill-fit") + ".svg")
+                        icon.sourceSize { width: Math.round(Theme.iconSizeMedium * 1.15); height: Math.round(Theme.iconSizeMedium * 1.15) }
                         icon.color: "white"
                         onClicked: {
                             player.fillMode = (player.fillMode + 1) % 3

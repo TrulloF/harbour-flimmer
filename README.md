@@ -24,7 +24,7 @@ from the system ones (`.so.59`), so nothing on the system is replaced.
   FTP, SFTP, RTSP, RTMP, UDP; an FTP/SFTP browser with saved servers;
   "Open with" from other apps
 - Resumes each file where you stopped (with its track choices)
-- Chapters, playback speed, fit/fill/stretch, double tap to seek, playlist of
+- Chapters, playback speed, fit/fill/stretch, double tap or swipe to seek, playlist of
   a folder with auto-next, cover play/pause, screen kept on while playing
 
 ## Layout
