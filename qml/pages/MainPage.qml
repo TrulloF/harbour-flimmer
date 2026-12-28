@@ -139,13 +139,13 @@ Page {
             SourceItem {
                 icon: "image://theme/icon-m-computer"
                 text: qsTr("Netzwerk")
-                description: qsTr("FTP- und SFTP-Server")
+                description: qsTr("SMB, WebDAV, FTP, SFTP und Medienserver")
                 onClicked: pageStack.push(Qt.resolvedUrl("ServersPage.qml"))
             }
             SourceItem {
                 icon: "image://theme/icon-m-link"
                 text: qsTr("Adresse öffnen")
-                description: qsTr("HTTP, HLS, FTP, SFTP, RTSP …")
+                description: qsTr("HTTP, HLS, SMB, WebDAV, FTP, RTSP …")
                 onClicked: pageStack.push(Qt.resolvedUrl("OpenUrlDialog.qml"))
             }
         }

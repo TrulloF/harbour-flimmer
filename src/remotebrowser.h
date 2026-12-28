@@ -1,12 +1,15 @@
 #ifndef REMOTEBROWSER_H
 #define REMOTEBROWSER_H
 
+#include "mediaentry.h"
+
 #include <QAbstractListModel>
 #include <QVector>
 
-// QML type "RemoteBrowser": lists a remote directory (ftp://, sftp://) with
+// QML type "RemoteBrowser": lists a folder on a server. ftp:// and sftp:// use
 // FFmpeg's avio_open_dir, so browsing and playback use the same protocol code
-// and the same credentials in the URL.
+// and the same credentials in the URL; smb:// see smbclient.h, dav://, davs://
+// and dlna:// see httpclient.h.
 class RemoteBrowser : public QAbstractListModel
 {
     Q_OBJECT
@@ -23,12 +26,7 @@ class RemoteBrowser : public QAbstractListModel
 public:
     enum Roles { NameRole = Qt::UserRole + 1, UrlRole, IsDirRole, SizeRole, KindRole };
 
-    struct Entry {
-        QString name;
-        bool isDir = false;
-        qint64 size = -1;
-        QString kind; // "dir", "video", "audio", "subtitle", "other"
-    };
+    using Entry = MediaEntry;
 
     explicit RemoteBrowser(QObject *parent = nullptr);
 
@@ -55,6 +53,11 @@ public:
     static void setKnownHostsFile(const QString &path);
     // URL of an entry of the current directory.
     Q_INVOKABLE QString childUrl(const QString &name) const;
+    // {url: name} of the files, if the name does not follow from the URL
+    // (media servers); otherwise empty.
+    Q_INVOKABLE QVariantMap titles() const;
+    // The address mpv gets for url: SMB and WebDAV have their own there.
+    static QString playUrl(const QString &url);
     // URLs of all video files in the current directory, in list order.
     Q_INVOKABLE QStringList videoUrls() const;
     // Subtitle files next to a video that share its base name
@@ -82,6 +85,7 @@ private:
     static Listing list(int generation, const QString &url);
     void applyListing(const Listing &listing);
     void rebuildVisible();
+    QString urlOf(const Entry &e) const { return e.url.isEmpty() ? childUrl(e.name) : e.url; }
 
     QString m_url;
     bool m_busy = false;

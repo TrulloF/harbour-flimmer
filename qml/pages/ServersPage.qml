@@ -1,5 +1,6 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import harbour.flimmer 1.0
 import "../components/Util.js" as Util
 
 Page {
@@ -13,7 +14,17 @@ Page {
         serverModel.clear()
         var list = appWindow.serverList()
         for (var i = 0; i < list.length; i++)
-            serverModel.append({ entry: JSON.stringify(list[i]), name: list[i].name || list[i].host, info: describe(list[i]) })
+            serverModel.append({ entry: JSON.stringify(list[i]), name: list[i].name || list[i].host, info: describe(list[i]),
+                                 url: "", group: qsTr("Server") })
+        var found = mediaServers.servers
+        for (i = 0; i < found.length; i++)
+            serverModel.append({ entry: "", name: found[i].name, info: found[i].info,
+                                 url: found[i].url, group: qsTr("Medienserver im Heimnetz") })
+    }
+
+    MediaServers {
+        id: mediaServers
+        onServersChanged: page.reload()
     }
 
     function describe(s) {
@@ -85,7 +96,10 @@ Page {
         target: appWindow.settings
         onServersChanged: page.reload()
     }
-    Component.onCompleted: reload()
+    Component.onCompleted: {
+        reload()
+        mediaServers.search()
+    }
 
     SilicaListView {
         id: listView
@@ -94,7 +108,16 @@ Page {
 
         header: PageHeader { title: qsTr("Netzwerk") }
 
+        section {
+            property: "group"
+            delegate: SectionHeader { text: section }
+        }
+
         PullDownMenu {
+            MenuItem {
+                text: qsTr("Medienserver neu suchen")
+                onClicked: mediaServers.search()
+            }
             MenuItem {
                 text: qsTr("Server hinzufügen")
                 onClicked: page.edit("")
@@ -104,27 +127,35 @@ Page {
         ViewPlaceholder {
             enabled: serverModel.count === 0
             text: qsTr("Keine Server")
-            hintText: qsTr("Ziehe nach unten, um einen FTP- oder SFTP-Server hinzuzufügen")
+            hintText: qsTr("Ziehe nach unten, um einen SMB-, WebDAV-, FTP- oder SFTP-Server hinzuzufügen. Medienserver (DLNA) im Heimnetz erscheinen von selbst.")
         }
 
         delegate: ListItem {
             id: item
             contentHeight: Theme.itemSizeMedium
-            menu: ContextMenu {
-                MenuItem {
-                    text: qsTr("Bearbeiten")
-                    onClicked: page.edit(model.entry)
-                }
-                MenuItem {
-                    text: qsTr("Löschen")
-                    onClicked: {
-                        var entry = model.entry
-                        var target = page
-                        item.remorseDelete(function () { target.remove(entry) })
+            menu: model.entry ? savedMenu : null
+            Component {
+                id: savedMenu
+                ContextMenu {
+                    MenuItem {
+                        text: qsTr("Bearbeiten")
+                        onClicked: page.edit(model.entry)
+                    }
+                    MenuItem {
+                        text: qsTr("Löschen")
+                        onClicked: {
+                            var entry = model.entry
+                            var target = page
+                            item.remorseDelete(function () { target.remove(entry) })
+                        }
                     }
                 }
             }
             onClicked: {
+                if (!model.entry) {
+                    pageStack.push(Qt.resolvedUrl("BrowserPage.qml"), { title: model.name, url: model.url })
+                    return
+                }
                 var s = JSON.parse(model.entry)
                 var key = Util.serverKey(s)
                 s.password = appWindow.loadPassword(key)
@@ -140,7 +171,7 @@ Page {
                     left: parent.left; leftMargin: Theme.horizontalPageMargin
                     verticalCenter: parent.verticalCenter
                 }
-                source: "image://theme/icon-m-computer"
+                source: model.entry ? "image://theme/icon-m-computer" : "image://theme/icon-m-media"
                 highlighted: item.highlighted
             }
             Column {

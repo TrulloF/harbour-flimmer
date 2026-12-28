@@ -21,6 +21,7 @@ extern "C" {
 
 #include "mpvobject.h"
 #include "remotebrowser.h"
+#include "httpclient.h"
 #include "secretstore.h"
 #include "thumbnailer.h"
 #include "mediainfo.h"
@@ -49,6 +50,7 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     qmlRegisterType<AppSettings>("io.github.trullof", 1, 0, "AppSettings");
     qmlRegisterType<MpvObject>("harbour.flimmer", 1, 0, "MpvPlayer");
     qmlRegisterType<RemoteBrowser>("harbour.flimmer", 1, 0, "RemoteBrowser");
+    qmlRegisterType<MediaServers>("harbour.flimmer", 1, 0, "MediaServers");
 
     // Files to play: the command line ("Open with" when started that way) and
     // D-Bus openUrl(), which also reaches an already running Flimmer.

@@ -170,6 +170,7 @@ ApplicationWindow {
 
     function recentList() { return parseJson(settings.recent) }
 
+    // title: only if the address does not tell it (media servers)
     function addRecent(url, title) {
         url = stripPassword(url)
         var old = recentList()
@@ -179,6 +180,8 @@ ApplicationWindow {
             return e.url !== url
         })
         entry.title = title || entry.title || ""
+        if (title)
+            entry.named = true
         entry.time = Date.now()
         list.unshift(entry)
         settings.recent = JSON.stringify(list.slice(0, 40))
@@ -217,7 +220,7 @@ ApplicationWindow {
     // the web address in the clipboard, or ""
     function clipboardUrl() {
         var text = Clipboard.hasText ? Clipboard.text.trim() : ""
-        return /^(https?|ftps?|sftp|rtsp|rtmps?|udp|mms):\/\/\S+$/i.test(text) ? text : ""
+        return /^(https?|ftps?|sftp|smb|davs?|rtsp|rtmps?|udp|mms):\/\/\S+$/i.test(text) ? text : ""
     }
 
     // cover action: go on with the last video
@@ -246,10 +249,17 @@ ApplicationWindow {
     }
 
     // url: what to play; playlist: optional list of URLs it belongs to (local
-    // videos without one get their folder, for videos on FTP and SFTP servers
+    // videos without one get their folder, for videos on servers
     // the player reads it);
     // subtitles: optional {videoUrl: [subtitleUrl, ...]}
-    function play(url, playlist, subtitles) {
+    // titles: optional {videoUrl: title}, see addRecent()
+    function play(url, playlist, subtitles, titles) {
+        if (!titles) {
+            titles = {}
+            var known = recentList().filter(function (e) { return e.url === url && e.named })
+            if (known.length)
+                titles[url] = known[0].title
+        }
         // One player at a time: a file opened from another app while a video
         // plays replaces that player, as if going back and opening the file.
         var old = pageStack.find(function(page) { return page.objectName === "playerPage" })
@@ -262,7 +272,8 @@ ApplicationWindow {
                            url: url,
                            playlist: playlist && playlist.length ? playlist : folderPlaylist(url),
                            subtitleMap: subtitles || {},
-                           findFolder: !(playlist && playlist.length) && /^s?ftp:/i.test(url)
+                           titles: titles,
+                           findFolder: !(playlist && playlist.length) && /^(s?ftp|smb|davs?):/.test(url)
                        })
     }
 

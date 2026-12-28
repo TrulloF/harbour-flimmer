@@ -1,7 +1,8 @@
 #!/bin/bash
 # Builds the private playback stack of Flimmer:
 #   dav1d (AV1), uchardet (subtitle charset detection), libssh (SFTP),
-#   libass (ASS/SSA subtitles), FFmpeg (all decoders) and libmpv.
+#   libsmb2 (SMB shares, used by the app itself), libass (ASS/SSA subtitles),
+#   FFmpeg (all decoders) and libmpv.
 #
 # Jolla's system FFmpeg is built with a decoder whitelist (no HEVC, no AV1
 # via dav1d, no E-AC3/DTS/TrueHD, no VC-1/WMV, no DVD/DVB subtitles, no
@@ -36,6 +37,7 @@ DAV1D=dav1d-1.4.3
 LIBASS=libass-0.17.3
 UCHARDET=uchardet-0.0.8
 LIBSSH=libssh-0.11.5
+LIBSMB2=libsmb2-6.3
 MPV=mpv-0.36.0
 # mpv is built again for every FFmpeg version; bump when 3rdparty/mpv-patches
 # changes
@@ -118,6 +120,22 @@ if need $LIBSSH; then
     drop_old libssh
     make -C _build install
     done_pkg $LIBSSH
+fi
+
+if need $LIBSMB2; then
+    log "building $LIBSMB2"
+    unpack $LIBSMB2
+    cmake -S . -B _build -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_INSTALL_LIBDIR=lib \
+        -DINSTALL_LIB_DIR="$PREFIX/lib" -DINSTALL_CMAKE_DIR="$PREFIX/lib/cmake/libsmb2" \
+        -DINSTALL_PKGCONFIG_DIR="$PREFIX/lib/pkgconfig" \
+        -DBUILD_SHARED_LIBS=ON -DENABLE_EXAMPLES=OFF \
+        -DENABLE_LIBKRB5=OFF -DENABLE_GSSAPI=OFF \
+        -DCMAKE_SHARED_LINKER_FLAGS="$LDFLAGS"
+    make -C _build -j"$JOBS"
+    drop_old libsmb2
+    make -C _build install
+    done_pkg $LIBSMB2
 fi
 
 if need $LIBASS; then
@@ -211,7 +229,7 @@ fi
 # Mattscheibe into /usr/share/<app>/licenses. Cheap, so done on every run.
 LICDIR=$PREFIX/share/licenses
 rm -rf "$LICDIR"
-for name in $FFMPEG $DAV1D $LIBASS $UCHARDET $LIBSSH $MPV; do
+for name in $FFMPEG $DAV1D $LIBASS $UCHARDET $LIBSSH $LIBSMB2 $MPV; do
     tb=$(ls "$TARBALLS/$name".tar.* 2>/dev/null | head -1)
     [ -n "$tb" ] || continue
     mkdir -p "$LICDIR/$name"

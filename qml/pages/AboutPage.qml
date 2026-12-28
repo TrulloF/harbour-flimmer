@@ -36,7 +36,7 @@ Page {
                 width: parent.width - 2 * x
                 wrapMode: Text.Wrap
                 color: Theme.highlightColor
-                text: qsTr("Videoplayer für praktisch alle Formate (HEVC, AV1, VP9, DTS, TrueHD …) aus lokalen Dateien, dem Netz (HTTP, HLS, DASH, RTSP) und von FTP- und SFTP-Servern. Spielt jede Datei dort weiter, wo du aufgehört hast.")
+                text: qsTr("Videoplayer für praktisch alle Formate (HEVC, AV1, VP9, DTS, TrueHD …) aus lokalen Dateien, dem Netz (HTTP, HLS, DASH, RTSP), von Servern (SMB, WebDAV, FTP, SFTP) und Medienservern (DLNA). Spielt jede Datei dort weiter, wo du aufgehört hast.")
             }
 
             Label {
@@ -54,7 +54,7 @@ Page {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.secondaryColor
-                text: qsTr("Lizenz: GPLv3\nBenutzt libmpv, FFmpeg und libssh.")
+                text: qsTr("Lizenz: GPLv3\nBenutzt libmpv, FFmpeg, libssh und libsmb2.")
             }
         }
 

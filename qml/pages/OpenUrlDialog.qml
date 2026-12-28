@@ -30,7 +30,7 @@ Dialog {
             text: appWindow.clipboardUrl()
             Component.onCompleted: selectAll()
             label: qsTr("Adresse")
-            placeholderText: "https://… / ftp://… / sftp://…"
+            placeholderText: "https://… / smb://… / ftp://…"
             inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
             EnterKey.iconSource: "image://theme/icon-m-enter-accept"
             EnterKey.enabled: dialog.canAccept
@@ -43,7 +43,7 @@ Dialog {
             wrapMode: Text.Wrap
             font.pixelSize: Theme.fontSizeSmall
             color: Theme.secondaryHighlightColor
-            text: qsTr("Unterstützt werden u. a. HTTP(S), HLS (.m3u8), DASH, FTP, SFTP, RTSP, RTMP und UDP. Zugangsdaten können in der Adresse stehen: ftp://benutzer:passwort@server/pfad/film.mkv")
+            text: qsTr("Unterstützt werden u. a. HTTP(S), HLS (.m3u8), DASH, SMB, WebDAV (dav://, davs://), FTP, SFTP, RTSP, RTMP und UDP. Zugangsdaten können in der Adresse stehen: ftp://benutzer:passwort@server/pfad/film.mkv")
         }
     }
 }

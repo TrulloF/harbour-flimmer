@@ -7,7 +7,7 @@ Name=Flimmer
 Name[de]=Flimmer
 Comment=Video player
 Comment[de]=Videoplayer
-MimeType=video/x-matroska;video/mp4;video/x-msvideo;video/quicktime;video/webm;video/x-ms-wmv;video/x-flv;video/mpeg;video/mp2t;video/ogg;video/3gpp;video/x-m4v;application/vnd.rn-realmedia;audio/x-matroska;x-scheme-handler/rtsp;x-scheme-handler/sftp;x-scheme-handler/ftp;
+MimeType=video/x-matroska;video/mp4;video/x-msvideo;video/quicktime;video/webm;video/x-ms-wmv;video/x-flv;video/mpeg;video/mp2t;video/ogg;video/3gpp;video/x-m4v;application/vnd.rn-realmedia;audio/x-matroska;x-scheme-handler/rtsp;x-scheme-handler/sftp;x-scheme-handler/ftp;x-scheme-handler/smb;x-scheme-handler/dav;x-scheme-handler/davs;
 # files opened from other apps arrive over D-Bus, also when Flimmer runs already
 X-Maemo-Service=io.github.trullof.harbour-flimmer
 X-Maemo-Object-Path=/io/github/trullof/flimmer

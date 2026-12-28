@@ -13,6 +13,7 @@ Page {
     property string url
     property var playlist: [url]
     property var subtitleMap: ({})
+    property var titles: ({})
     // a video on a server, opened without the list of its folder
     property bool findFolder: false
     property int playlistIndex: 0
@@ -89,7 +90,8 @@ Page {
         playlistIndex = i
         url = playlist[i]
         errorText = ""
-        appWindow.addRecent(url, "")
+        appWindow.addRecent(url, titles[url] || "")
+        player.setOption("force-media-title", titles[url] || "")
         var saved = player.savedPosition(url)
         var mode = appWindow.settings.resumeMode
         if (saved < 5 || mode === "resume") {
@@ -312,7 +314,7 @@ Page {
         anchors.centerIn: parent
         size: BusyIndicatorSize.Large
         running: !page.errorText && !page.askingResume
-                 && (player.buffering || !player.loaded || (player.seeking && player.paused))
+                 && (player.buffering || !player.loaded || page.openUrl !== page.url || (player.seeking && player.paused))
     }
 
     Label {

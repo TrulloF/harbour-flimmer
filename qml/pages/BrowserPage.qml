@@ -8,6 +8,8 @@ Page {
 
     property string title
     property string url
+    // folder on a media server, where the address does not hold the name
+    property string folderName
 
     allowedOrientations: Orientation.All
 
@@ -25,7 +27,7 @@ Page {
 
         header: PageHeader {
             title: page.title
-            description: browser.path
+            description: page.folderName || browser.path
         }
 
         PullDownMenu {
@@ -39,7 +41,7 @@ Page {
                 visible: listView.count > 1 && !browser.busy && browser.videoUrls().length > 1
                 onClicked: {
                     var urls = browser.videoUrls()
-                    appWindow.play(urls[0], urls, browser.subtitleMap())
+                    appWindow.play(urls[0], urls, browser.subtitleMap(), browser.titles())
                 }
             }
             MenuItem {
@@ -75,9 +77,12 @@ Page {
 
             onClicked: {
                 if (model.isDir) {
-                    pageStack.push(Qt.resolvedUrl("BrowserPage.qml"), { title: page.title, url: model.url })
+                    pageStack.push(Qt.resolvedUrl("BrowserPage.qml"), {
+                                       title: page.title, url: model.url,
+                                       folderName: model.url.indexOf("dlna://") === 0 ? model.name : ""
+                                   })
                 } else {
-                    appWindow.play(model.url, browser.videoUrls(), browser.subtitleMap())
+                    appWindow.play(model.url, browser.videoUrls(), browser.subtitleMap(), browser.titles())
                 }
             }
 

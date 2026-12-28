@@ -14,7 +14,9 @@ Dialog {
     property bool passwordUnreadable: false
     property var result: null
 
-    readonly property var schemes: ["ftp", "sftp"]
+    readonly property var schemes: ["smb", "dav", "davs", "ftp", "sftp"]
+    readonly property var ports: ["445", "80", "443", "21", "22"]
+    readonly property string scheme: schemes[schemeBox.currentIndex]
 
     allowedOrientations: Orientation.All
     canAccept: Util.parseHostInput(hostField.text).host.length > 0
@@ -23,9 +25,10 @@ Dialog {
         // the server field may hold a whole address ("host:port", "ftp://user@host/dir");
         // what the dedicated fields say wins over what is found there
         var parsed = Util.parseHostInput(hostField.text)
-        var scheme = schemes[schemeBox.currentIndex]
-        if (parsed.scheme && schemes.indexOf(parsed.scheme) >= 0 && scheme === "ftp")
-            scheme = parsed.scheme
+        var scheme = dialog.scheme
+        var typed = ({ http: "dav", https: "davs" })[parsed.scheme] || parsed.scheme
+        if (typed && schemes.indexOf(typed) >= 0)
+            scheme = typed
         result = {
             name: nameField.text.trim(),
             scheme: scheme,
@@ -54,7 +57,14 @@ Dialog {
                 id: schemeBox
                 label: qsTr("Protokoll")
                 currentIndex: dialog.server ? Math.max(0, dialog.schemes.indexOf(dialog.server.scheme)) : 0
+                description: dialog.scheme === "smb" ? qsTr("Freigaben von NAS, Router und Windows (SMB 2 und 3)")
+                           : dialog.scheme === "dav" ? qsTr("Ohne Verschlüsselung, nur für das Heimnetz")
+                           : dialog.scheme === "davs" ? qsTr("Nextcloud, ownCloud und NAS")
+                           : dialog.scheme === "ftp" ? qsTr("Ohne Verschlüsselung, nur für das Heimnetz") : ""
                 menu: ContextMenu {
+                    MenuItem { text: "SMB" }
+                    MenuItem { text: "WebDAV (HTTP)" }
+                    MenuItem { text: "WebDAV (HTTPS)" }
                     MenuItem { text: "FTP" }
                     MenuItem { text: "SFTP (SSH)" }
                 }
@@ -85,7 +95,7 @@ Dialog {
                 id: portField
                 width: parent.width
                 label: qsTr("Port")
-                placeholderText: schemeBox.currentIndex === 1 ? "22" : "21"
+                placeholderText: dialog.ports[schemeBox.currentIndex]
                 text: dialog.server && dialog.server.port > 0 ? String(dialog.server.port) : ""
                 inputMethodHints: Qt.ImhDigitsOnly
                 validator: IntValidator { bottom: 1; top: 65535 }
@@ -97,7 +107,8 @@ Dialog {
                 id: userField
                 width: parent.width
                 label: qsTr("Benutzer")
-                placeholderText: schemeBox.currentIndex === 0 ? qsTr("leer für anonym") : ""
+                placeholderText: dialog.scheme === "ftp" ? qsTr("leer für anonym")
+                               : dialog.scheme === "smb" ? qsTr("leer für Gast") : ""
                 text: dialog.server ? dialog.server.user || "" : ""
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
                 EnterKey.iconSource: "image://theme/icon-m-enter-next"
@@ -118,6 +129,8 @@ Dialog {
                 id: pathField
                 width: parent.width
                 label: qsTr("Startordner")
+                description: dialog.scheme === "smb" ? qsTr("„/“ zeigt alle Freigaben des Servers")
+                           : dialog.scheme === "davs" ? qsTr("Nextcloud: /remote.php/dav/files/BENUTZER") : ""
                 placeholderText: "/"
                 text: dialog.server ? dialog.server.path || "/" : "/"
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText

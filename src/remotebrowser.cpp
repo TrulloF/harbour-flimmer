@@ -1,4 +1,6 @@
 #include "remotebrowser.h"
+#include "httpclient.h"
+#include "smbclient.h"
 
 #include <QCollator>
 #include <QFile>
@@ -74,6 +76,19 @@ QByteArray knownHostsName(const QString &url)
     return host.toUtf8();
 }
 
+// folders first, then by name with numbers in their natural order
+void sortEntries(QVector<MediaEntry> &entries)
+{
+    QCollator collator;
+    collator.setNumericMode(true);
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    std::sort(entries.begin(), entries.end(), [&collator](const MediaEntry &a, const MediaEntry &b) {
+        if (a.isDir != b.isDir)
+            return a.isDir;
+        return collator.compare(a.name, b.name) < 0;
+    });
+}
+
 } // namespace
 
 void RemoteBrowser::setKnownHostsFile(const QString &path)
@@ -120,7 +135,7 @@ QVariant RemoteBrowser::data(const QModelIndex &index, int role) const
     const Entry &e = m_visible.at(index.row());
     switch (role) {
     case NameRole: return e.name;
-    case UrlRole: return childUrl(e.name);
+    case UrlRole: return urlOf(e);
     case IsDirRole: return e.isDir;
     case SizeRole: return e.size;
     case KindRole: return e.kind;
@@ -146,6 +161,8 @@ QString RemoteBrowser::displayUrl() const
 
 QString RemoteBrowser::path() const
 {
+    if (m_url.startsWith(QLatin1String("dlna://")))
+        return QString(); // object numbers say nothing
     return splitUrl(m_url).path;
 }
 
@@ -168,7 +185,8 @@ void RemoteBrowser::setShowAllFiles(bool all)
 void RemoteBrowser::open(const QString &url)
 {
     const UrlParts parts = splitUrl(url);
-    const QString normalized = parts.prefix + withTrailingSlash(parts.path);
+    const QString normalized = url.startsWith(QLatin1String("dlna://"))
+            ? url : parts.prefix + withTrailingSlash(parts.path);
     if (normalized != m_url) {
         m_url = normalized;
         emit urlChanged();
@@ -221,9 +239,26 @@ QStringList RemoteBrowser::videoUrls() const
     QStringList urls;
     for (const Entry &e : m_visible) {
         if (e.kind == QLatin1String("video") || e.kind == QLatin1String("audio"))
-            urls << childUrl(e.name);
+            urls << urlOf(e);
     }
     return urls;
+}
+
+QVariantMap RemoteBrowser::titles() const
+{
+    QVariantMap map;
+    for (const Entry &e : m_all) {
+        if (!e.isDir && !e.url.isEmpty())
+            map.insert(e.url, e.name);
+    }
+    return map;
+}
+
+QString RemoteBrowser::playUrl(const QString &url)
+{
+    if (url.startsWith(QLatin1String("smb://")))
+        return QStringLiteral("flimmer") + url;
+    return Dav::httpUrl(url);
 }
 
 QVariantMap RemoteBrowser::subtitleMap() const
@@ -234,11 +269,13 @@ QVariantMap RemoteBrowser::subtitleMap() const
         if (e.kind == QLatin1String("subtitle"))
             subs << &e;
     }
-    if (subs.isEmpty())
-        return map;
     for (const Entry &e : m_all) {
         if (e.kind != QLatin1String("video"))
             continue;
+        if (!e.subtitles.isEmpty()) {
+            map.insert(urlOf(e), e.subtitles);
+            continue;
+        }
         const QString base = e.name.left(e.name.lastIndexOf('.')).toLower();
         QStringList urls;
         for (const Entry *s : subs) {
@@ -299,6 +336,30 @@ RemoteBrowser::Listing RemoteBrowser::list(int generation, const QString &url)
     result.generation = generation;
     result.url = url;
 
+    const QString scheme = url.left(url.indexOf(QLatin1String("://")));
+    if (scheme != QLatin1String("ftp") && scheme != QLatin1String("sftp")) {
+        MediaListing other = scheme == QLatin1String("smb") ? SmbClient(url).list()
+                           : scheme == QLatin1String("dlna") ? Dlna::list(url)
+                           : Dav::list(url);
+        result.error = other.error;
+        result.entries = other.entries;
+        for (Entry &e : result.entries) {
+            if (e.isDir)
+                e.kind = QStringLiteral("dir");
+            else if (e.kind.isEmpty())
+                e.kind = kindOf(e.name);
+        }
+        // A media server may mean its order (newest first, episodes), but a
+        // plain alphabetical one puts "Folge 10" before "Folge 2".
+        const bool plain = std::is_sorted(result.entries.constBegin(), result.entries.constEnd(),
+                                          [](const Entry &a, const Entry &b) {
+            return a.name.compare(b.name, Qt::CaseInsensitive) < 0;
+        });
+        if (!other.keepOrder || plain)
+            sortEntries(result.entries);
+        return result;
+    }
+
     AVDictionary *opts = nullptr;
     av_dict_set(&opts, "timeout", "15000000", 0);     // µs, ftp and sftp
     av_dict_set(&opts, "rw_timeout", "15000000", 0);  // µs, generic
@@ -348,15 +409,7 @@ RemoteBrowser::Listing RemoteBrowser::list(int generation, const QString &url)
     }
     avio_close_dir(&dir);
 
-    QCollator collator;
-    collator.setNumericMode(true);
-    collator.setCaseSensitivity(Qt::CaseInsensitive);
-    std::sort(result.entries.begin(), result.entries.end(),
-              [&collator](const Entry &a, const Entry &b) {
-                  if (a.isDir != b.isDir)
-                      return a.isDir;
-                  return collator.compare(a.name, b.name) < 0;
-              });
+    sortEntries(result.entries);
     return result;
 }
 

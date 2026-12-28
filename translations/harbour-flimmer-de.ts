@@ -10,7 +10,13 @@
     </message>
     <message>
         <location filename="../qml/pages/AboutPage.qml" line="39"/>
-        <source>Videoplayer für praktisch alle Formate (HEVC, AV1, VP9, DTS, TrueHD …) aus lokalen Dateien, dem Netz (HTTP, HLS, DASH, RTSP) und von FTP- und SFTP-Servern. Spielt jede Datei dort weiter, wo du aufgehört hast.</source>
+        <source>Videoplayer für praktisch alle Formate (HEVC, AV1, VP9, DTS, TrueHD …) aus lokalen Dateien, dem Netz (HTTP, HLS, DASH, RTSP), von Servern (SMB, WebDAV, FTP, SFTP) und Medienservern (DLNA). Spielt jede Datei dort weiter, wo du aufgehört hast.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/AboutPage.qml" line="57"/>
+        <source>Lizenz: GPLv3
+Benutzt libmpv, FFmpeg, libssh und libsmb2.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -18,57 +24,51 @@
         <source>Flimmer bringt eigene Bibliotheken mit, weil dem FFmpeg des Systems viele Formate fehlen.</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location filename="../qml/pages/AboutPage.qml" line="57"/>
-        <source>Lizenz: GPLv3
-Benutzt libmpv, FFmpeg und libssh.</source>
-        <translation type="unfinished"></translation>
-    </message>
 </context>
 <context>
     <name>BrowserPage</name>
     <message>
-        <location filename="../qml/pages/BrowserPage.qml" line="34"/>
+        <location filename="../qml/pages/BrowserPage.qml" line="36"/>
         <source>Nur Medien zeigen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BrowserPage.qml" line="34"/>
+        <location filename="../qml/pages/BrowserPage.qml" line="36"/>
         <source>Alle Dateien zeigen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BrowserPage.qml" line="38"/>
+        <location filename="../qml/pages/BrowserPage.qml" line="40"/>
         <source>Alle Videos abspielen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BrowserPage.qml" line="46"/>
+        <location filename="../qml/pages/BrowserPage.qml" line="48"/>
         <source>Neuen Serverschlüssel annehmen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BrowserPage.qml" line="51"/>
+        <location filename="../qml/pages/BrowserPage.qml" line="53"/>
         <source>Neu laden</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BrowserPage.qml" line="64"/>
+        <location filename="../qml/pages/BrowserPage.qml" line="66"/>
         <source>Der Server hat einen anderen Schlüssel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BrowserPage.qml" line="65"/>
+        <location filename="../qml/pages/BrowserPage.qml" line="67"/>
         <source>Ordner kann nicht geöffnet werden</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BrowserPage.qml" line="65"/>
+        <location filename="../qml/pages/BrowserPage.qml" line="67"/>
         <source>Keine Mediendateien</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/BrowserPage.qml" line="67"/>
+        <location filename="../qml/pages/BrowserPage.qml" line="69"/>
         <source>Es wurde kein Passwort gesendet. Nach einer Neuinstallation des Servers ist das normal: dann den neuen Schlüssel im Menü oben annehmen. Sonst könnte sich jemand als der Server ausgeben.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -361,102 +361,148 @@ Benutzt libmpv, FFmpeg und libssh.</source>
     </message>
 </context>
 <context>
+    <name>HttpClient</name>
+    <message>
+        <location filename="../src/httpclient.cpp" line="68"/>
+        <source>Anmeldung fehlgeschlagen – Benutzer und Passwort prüfen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/httpclient.cpp" line="70"/>
+        <source>Zugriff verweigert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/httpclient.cpp" line="72"/>
+        <source>Datei oder Ordner nicht gefunden</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/httpclient.cpp" line="74"/>
+        <source>Der Server antwortet nicht</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/httpclient.cpp" line="76"/>
+        <source>Das Zertifikat des Servers ist nicht gültig, es wurde kein Passwort gesendet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/httpclient.cpp" line="80"/>
+        <source>Keine Verbindung zum Server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/httpclient.cpp" line="120"/>
+        <source>Unter dieser Adresse antwortet kein WebDAV-Server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/httpclient.cpp" line="163"/>
+        <location filename="../src/httpclient.cpp" line="274"/>
+        <source>Die Antwort des Servers ist nicht lesbar</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MainPage</name>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="77"/>
+        <location filename="../qml/pages/MainPage.qml" line="98"/>
         <source>Verlauf löschen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="79"/>
+        <location filename="../qml/pages/MainPage.qml" line="100"/>
         <source>Verlauf gelöscht</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="22"/>
+        <location filename="../qml/pages/MainPage.qml" line="24"/>
         <source>Datei wählen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="76"/>
+        <location filename="../qml/pages/MainPage.qml" line="105"/>
         <source>Einstellungen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="111"/>
+        <location filename="../qml/pages/MainPage.qml" line="147"/>
         <source>Adresse öffnen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="93"/>
+        <location filename="../qml/pages/MainPage.qml" line="129"/>
         <source>Videos</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="80"/>
+        <location filename="../qml/pages/MainPage.qml" line="109"/>
         <source>Adresse aus der Zwischenablage abspielen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="94"/>
+        <location filename="../qml/pages/MainPage.qml" line="130"/>
         <source>Aus der Medienbibliothek</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="99"/>
+        <location filename="../qml/pages/MainPage.qml" line="135"/>
         <source>Dateien</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="100"/>
+        <location filename="../qml/pages/MainPage.qml" line="136"/>
         <source>Alle Ordner und Speicherkarte</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="105"/>
+        <location filename="../qml/pages/MainPage.qml" line="141"/>
         <source>Netzwerk</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="106"/>
-        <source>FTP- und SFTP-Server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MainPage.qml" line="112"/>
-        <source>HTTP, HLS, FTP, SFTP, RTSP …</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/MainPage.qml" line="117"/>
+        <location filename="../qml/pages/MainPage.qml" line="161"/>
         <source>Zuletzt abgespielt</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../qml/pages/MainPage.qml" line="257"/>
         <source>Zu Ende abgespielt</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../qml/pages/MainPage.qml" line="258"/>
         <source>%1 von %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="140"/>
+        <location filename="../qml/pages/MainPage.qml" line="199"/>
         <source>Aus Verlauf entfernen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="145"/>
+        <location filename="../qml/pages/MainPage.qml" line="142"/>
+        <source>SMB, WebDAV, FTP, SFTP und Medienserver</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MainPage.qml" line="148"/>
+        <source>HTTP, HLS, SMB, WebDAV, FTP, RTSP …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/MainPage.qml" line="204"/>
         <source>Kopieren</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="150"/>
+        <location filename="../qml/pages/MainPage.qml" line="209"/>
         <source>Verschieben</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="155"/>
+        <location filename="../qml/pages/MainPage.qml" line="214"/>
         <source>Datei löschen</source>
         <translation type="unfinished"></translation>
     </message>
@@ -475,44 +521,44 @@ Benutzt libmpv, FFmpeg und libssh.</source>
     </message>
     <message>
         <location filename="../qml/pages/OpenUrlDialog.qml" line="46"/>
-        <source>Unterstützt werden u. a. HTTP(S), HLS (.m3u8), DASH, FTP, SFTP, RTSP, RTMP und UDP. Zugangsdaten können in der Adresse stehen: ftp://benutzer:passwort@server/pfad/film.mkv</source>
+        <source>Unterstützt werden u. a. HTTP(S), HLS (.m3u8), DASH, SMB, WebDAV (dav://, davs://), FTP, SFTP, RTSP, RTMP und UDP. Zugangsdaten können in der Adresse stehen: ftp://benutzer:passwort@server/pfad/film.mkv</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>PlayerPage</name>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="256"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="327"/>
         <source>Puffern … %1 %</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="272"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="343"/>
         <source>Wiedergabe nicht möglich</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="501"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="583"/>
         <source>Ausfüllen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="502"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="584"/>
         <source>Strecken</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="503"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="585"/>
         <source>Einpassen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="533"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="615"/>
         <source>Weiterschauen ab %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/PlayerPage.qml" line="539"/>
+        <location filename="../qml/pages/PlayerPage.qml" line="621"/>
         <source>Von vorne</source>
         <translation type="unfinished"></translation>
     </message>
@@ -520,67 +566,98 @@ Benutzt libmpv, FFmpeg und libssh.</source>
 <context>
     <name>ServerDialog</name>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="49"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="52"/>
         <source>Server bearbeiten</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="49"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="52"/>
         <source>Server hinzufügen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="50"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="53"/>
         <source>Speichern</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="55"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="58"/>
         <source>Protokoll</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="66"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="60"/>
+        <source>Freigaben von NAS, Router und Windows (SMB 2 und 3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ServerDialog.qml" line="61"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="63"/>
+        <source>Ohne Verschlüsselung, nur für das Heimnetz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ServerDialog.qml" line="62"/>
+        <source>Nextcloud, ownCloud und NAS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ServerDialog.qml" line="76"/>
         <source>Name (optional)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="75"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="85"/>
         <source>Server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="87"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="97"/>
         <source>Port</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="99"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="109"/>
         <source>Benutzer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="100"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="110"/>
         <source>leer für anonym</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="110"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="111"/>
+        <source>leer für Gast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ServerDialog.qml" line="121"/>
         <source>Passwort</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="112"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="123"/>
         <source>nicht lesbar – leer lassen, um es zu behalten</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="120"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="131"/>
         <source>Startordner</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServerDialog.qml" line="135"/>
+        <location filename="../qml/pages/ServerDialog.qml" line="132"/>
+        <source>„/“ zeigt alle Freigaben des Servers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ServerDialog.qml" line="133"/>
+        <source>Nextcloud: /remote.php/dav/files/BENUTZER</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ServerDialog.qml" line="148"/>
         <source>Das Passwort wird verschlüsselt in Sailfish Secrets gespeichert und ist an die Gerätesperre gebunden. Bei SFTP merkt sich Flimmer den Schlüssel des Servers beim ersten Verbinden und verbindet sich nicht, wenn er sich ändert.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -588,37 +665,52 @@ Benutzt libmpv, FFmpeg und libssh.</source>
 <context>
     <name>ServersPage</name>
     <message>
-        <location filename="../qml/pages/ServersPage.qml" line="95"/>
+        <location filename="../qml/pages/ServersPage.qml" line="18"/>
+        <source>Server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ServersPage.qml" line="22"/>
+        <source>Medienserver im Heimnetz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ServersPage.qml" line="109"/>
         <source>Netzwerk</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServersPage.qml" line="99"/>
+        <location filename="../qml/pages/ServersPage.qml" line="118"/>
+        <source>Medienserver neu suchen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/ServersPage.qml" line="122"/>
         <source>Server hinzufügen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServersPage.qml" line="106"/>
+        <location filename="../qml/pages/ServersPage.qml" line="129"/>
         <source>Keine Server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServersPage.qml" line="107"/>
-        <source>Ziehe nach unten, um einen FTP- oder SFTP-Server hinzuzufügen</source>
+        <location filename="../qml/pages/ServersPage.qml" line="130"/>
+        <source>Ziehe nach unten, um einen SMB-, WebDAV-, FTP- oder SFTP-Server hinzuzufügen. Medienserver (DLNA) im Heimnetz erscheinen von selbst.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServersPage.qml" line="115"/>
+        <location filename="../qml/pages/ServersPage.qml" line="141"/>
         <source>Bearbeiten</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServersPage.qml" line="119"/>
+        <location filename="../qml/pages/ServersPage.qml" line="145"/>
         <source>Löschen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/ServersPage.qml" line="132"/>
+        <location filename="../qml/pages/ServersPage.qml" line="163"/>
         <source>Das gespeicherte Passwort ist gerade nicht lesbar: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -758,6 +850,39 @@ Benutzt libmpv, FFmpeg und libssh.</source>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="117"/>
         <source>Flimmer verwendet libmpv und eine eigene FFmpeg-Version mit allen Decodern.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SmbClient</name>
+    <message>
+        <location filename="../src/smbclient.cpp" line="98"/>
+        <source>Anmeldung fehlgeschlagen – Benutzer und Passwort prüfen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/smbclient.cpp" line="100"/>
+        <source>Zugriff verweigert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/smbclient.cpp" line="102"/>
+        <source>Diese Freigabe gibt es auf dem Server nicht</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/smbclient.cpp" line="104"/>
+        <source>Datei oder Ordner nicht gefunden</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/smbclient.cpp" line="107"/>
+        <source>Keine Verbindung zum Server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/smbclient.cpp" line="109"/>
+        <source>Der Server antwortet nicht</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -944,7 +1069,7 @@ Benutzt libmpv, FFmpeg und libssh.</source>
 <context>
     <name>harbour-flimmer</name>
     <message>
-        <location filename="../qml/harbour-flimmer.qml" line="83"/>
+        <location filename="../qml/harbour-flimmer.qml" line="86"/>
         <source>Passwort konnte nicht verschlüsselt gespeichert werden: %1</source>
         <translation type="unfinished"></translation>
     </message>

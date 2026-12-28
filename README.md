@@ -18,11 +18,12 @@ from the system ones (`.so.59`), so nothing on the system is replaced.
 - Subtitles: embedded and external SRT, ASS/SSA (full libass styling), WebVTT,
   PGS, DVD/DVB, with charset detection (uchardet), delay, size and position.
   External files with the same name next to the video are loaded automatically,
-  also on FTP/SFTP.
+  also on servers.
 - "Recently played" list with preview picture and how far each video was played
 - Audio and subtitle track selection, preferring the system language, then English
 - Sources: local files (media library or file browser), HTTP(S), HLS, DASH,
-  FTP, SFTP, RTSP, RTMP, UDP; an FTP/SFTP browser with saved servers;
+  FTP, SFTP, RTSP, RTMP, UDP; a browser for SMB, WebDAV, FTP and
+  SFTP servers (saved) and for DLNA/UPnP media servers (found by themselves);
   "Open with" from other apps
 - Resumes each file where you stopped (with its track choices)
 - Chapters, playback speed, fit/fill/stretch, double tap or swipe to seek, previous,
@@ -32,14 +33,16 @@ from the system ones (`.so.59`), so nothing on the system is replaced.
 
 | Path | Contents |
 |---|---|
-| `3rdparty/build-deps.sh` | builds dav1d, uchardet, libssh, libass, FFmpeg 6.1 and libmpv 0.36 |
+| `3rdparty/build-deps.sh` | builds dav1d, uchardet, libssh, libsmb2, libass, FFmpeg 6.1 and libmpv 0.36 |
 | `3rdparty/tarballs/` | source tarballs (not in git, see below) |
 | `3rdparty/ffmpeg-patches/` | patches applied to FFmpeg (HLS WebVTT subtitles, SFTP host key check, HLS defaults for mpv) |
 | `3rdparty/mpv-patches/` | patch applied to mpv (subtitles stay on the screen when the video is cropped) |
 | `3rdparty/ffmpeg-droid/`, `src/droidglue.*` | FFmpeg decoders that use the phone's Android hardware decoders through droidmedia |
 | `3rdparty/droidmedia/include/` | droidmedia headers (Apache 2.0) |
 | `src/mpvobject.*` | QML item `MpvPlayer`: libmpv + OpenGL render API in a `QQuickFramebufferObject` |
-| `src/remotebrowser.*` | QML model `RemoteBrowser`: FTP/SFTP listing with FFmpeg's `avio_open_dir` |
+| `src/remotebrowser.*` | QML model `RemoteBrowser`: folders on servers; FTP/SFTP with FFmpeg's `avio_open_dir` |
+| `src/smbclient.*` | SMB 2/3 with libsmb2: shares, folders, and files for mpv (`mpv_stream_cb`) |
+| `src/httpclient.*` | WebDAV and DLNA folders, search for media servers (`MediaServers`) |
 | `src/secretstore.*` | server passwords in Sailfish Secrets |
 | `src/thumbnailer.*`, `src/mediainfo.*` | previews and durations for the media library |
 | `src/fileops.*`, `src/filejobs.*` | copy, move and delete |
@@ -59,6 +62,7 @@ curl -L -o dav1d-1.4.3.tar.bz2 https://code.videolan.org/videolan/dav1d/-/archiv
 curl -LO https://github.com/libass/libass/releases/download/0.17.3/libass-0.17.3.tar.xz
 curl -LO https://www.freedesktop.org/software/uchardet/releases/uchardet-0.0.8.tar.xz
 curl -LO https://www.libssh.org/files/0.11/libssh-0.11.5.tar.xz
+curl -L -o libsmb2-6.3.tar.gz https://github.com/sahlberg/libsmb2/archive/refs/tags/libsmb2-6.3.tar.gz
 curl -L -o mpv-0.36.0.tar.gz https://github.com/mpv-player/mpv/archive/refs/tags/v0.36.0.tar.gz
 ```
 
@@ -76,7 +80,6 @@ folder, or one of its `prefix/.stamp-*` files, to rebuild.
 ## Not yet done
 
 - Zero-copy rendering of hardware-decoded frames (they are copied today)
-- SMB and DLNA/UPnP sources
 - MPRIS, so headset buttons and the lock screen controls work
 
 ## License
@@ -91,5 +94,6 @@ sources listed above:
 - [mpv](https://mpv.io) 0.36 (GPL-2.0-or-later)
 - [FFmpeg](https://ffmpeg.org) 6.1 (LGPL-3.0-or-later as configured, with own patches)
 - [libass](https://github.com/libass/libass) (ISC), [dav1d](https://code.videolan.org/videolan/dav1d) (BSD-2-Clause),
-  [uchardet](https://www.freedesktop.org/wiki/Software/uchardet/) (MPL-1.1/GPL/LGPL), [libssh](https://www.libssh.org) (LGPL-2.1)
+  [uchardet](https://www.freedesktop.org/wiki/Software/uchardet/) (MPL-1.1/GPL/LGPL), [libssh](https://www.libssh.org) (LGPL-2.1),
+  [libsmb2](https://github.com/sahlberg/libsmb2) (LGPL-2.1)
 - [droidmedia](https://github.com/sailfishos/droidmedia) headers (Apache-2.0, Jolla Ltd.)

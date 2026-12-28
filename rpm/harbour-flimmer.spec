@@ -1,16 +1,16 @@
 Name:       harbour-flimmer
 Summary:    Lean video player based on libmpv and FFmpeg
-Version:    0.3.20
+Version:    0.4.0
 Release:    1
 Group:      Qt/Qt
 License:    GPLv3
 URL:        https://github.com/TrulloF/harbour-flimmer
 
-# Private copies of FFmpeg, libmpv, libass, dav1d, uchardet and libssh live in
+# Private copies of FFmpeg, libmpv, libass, dav1d, uchardet, libssh and libsmb2 live in
 # %{_datadir}/%{name}/lib. Keep them out of the package's public provides and
 # requires, so they never satisfy or demand dependencies of other packages.
 %global __provides_exclude_from ^%{_datadir}/%{name}/lib/.*$
-%global __requires_exclude ^lib(avcodec|avformat|avutil|avfilter|swscale|swresample|mpv|ass|dav1d|uchardet|ssh)\\.so.*$
+%global __requires_exclude ^lib(avcodec|avformat|avutil|avfilter|swscale|swresample|mpv|ass|dav1d|uchardet|ssh|smb2)\\.so.*$
 
 Requires:   sailfishsilica-qt5 >= 0.10.9
 Requires:   nemo-qml-plugin-configuration-qt5
@@ -40,7 +40,7 @@ BuildRequires:  pkgconfig(libpulse)
 Flimmer plays almost any video format with its own FFmpeg and libmpv:
 embedded and external subtitles (SRT, ASS/SSA, VTT, PGS, DVD/DVB),
 audio and subtitle track selection, and playback from local files,
-HTTP(S), HLS, FTP and SFTP, with an FTP/SFTP browser.
+HTTP(S), HLS, SMB, WebDAV, FTP and SFTP servers and DLNA media servers.
 
 %define src_root %{_sourcedir}/..
 %define privlib %{_datadir}/%{name}/lib
@@ -65,7 +65,7 @@ install -m 755 harbour-flimmer %{buildroot}%{_bindir}/
 # private libraries (runtime .so files only, symlinks kept)
 mkdir -p %{buildroot}%{privlib}
 for lib in libavcodec libavformat libavutil libavfilter libswscale libswresample \
-           libmpv libass libdav1d libuchardet libssh; do
+           libmpv libass libdav1d libuchardet libssh libsmb2; do
     cp -a $FLIMMER_DEPS/lib/$lib.so.* %{buildroot}%{privlib}/
 done
 chmod 755 %{buildroot}%{privlib}/*.so.*

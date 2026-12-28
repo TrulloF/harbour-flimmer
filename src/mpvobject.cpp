@@ -1,4 +1,6 @@
 #include "mpvobject.h"
+#include "remotebrowser.h"
+#include "smbclient.h"
 
 #include <QCryptographicHash>
 #include <QDir>
@@ -281,6 +283,8 @@ MpvObject::MpvObject(QQuickItem *parent)
     if (mpv_initialize(m_mpv) < 0)
         qFatal("[flimmer] could not initialize mpv");
 
+    SmbClient::registerProtocol(m_mpv);
+
     // The fill mode belongs to the player page, not to the file: do not save it
     // with the position. (mpv has no "-remove" for options set through the API.)
     for (const char *name : { "panscan", "sub-use-margins", "sub-ass-force-margins" }) {
@@ -395,7 +399,7 @@ static QString loadTarget(const QString &url)
 {
     if (url.startsWith(QLatin1String("file://")))
         return QUrl(url).toLocalFile();
-    return url;
+    return RemoteBrowser::playUrl(url);
 }
 
 void MpvObject::load(const QString &url, bool fromStart)
@@ -405,7 +409,7 @@ void MpvObject::load(const QString &url, bool fromStart)
     // Without a render context vo=libmpv cannot start, and mpv would play
     // the file without video. Wait for the first renderer.
     if (!m_rendererReady) {
-        m_pendingUrl = target;
+        m_pendingUrl = url;
         m_pendingFromStart = fromStart;
         return;
     }
@@ -416,10 +420,14 @@ void MpvObject::load(const QString &url, bool fromStart)
     emit sourceChanged();
     // Per-file options are applied after the watch-later file, so start=0
     // overrides only the saved position.
+    QStringList options;
     if (fromStart)
-        commandAsync({ "loadfile", target, "replace", "start=0" });
-    else
-        commandAsync({ "loadfile", target, "replace" });
+        options << QStringLiteral("start=0");
+    // The password goes to this server, so its certificate has to be valid
+    // (the folder list checks that, too).
+    if (url.startsWith(QLatin1String("davs://")))
+        options << QStringLiteral("tls-verify=yes") << QStringLiteral("tls-ca-file=/etc/pki/tls/certs/ca-bundle.crt");
+    commandAsync(QStringList({ "loadfile", target, "replace" }) << options.join(','));
 }
 
 QString MpvObject::watchLaterFile(const QString &url)
@@ -489,10 +497,7 @@ void MpvObject::seekRelative(double seconds)
 
 void MpvObject::addSubtitle(const QString &url)
 {
-    QString target = url;
-    if (target.startsWith(QLatin1String("file://")))
-        target = QUrl(target).toLocalFile();
-    commandAsync({ "sub-add", target, "select" });
+    commandAsync({ "sub-add", loadTarget(url), "select" });
 }
 
 void MpvObject::cycleSubtitle()
@@ -505,6 +510,8 @@ void MpvObject::command(const QVariantList &args)
     QStringList list;
     for (const QVariant &v : args)
         list << v.toString();
+    if (list.size() > 1 && list.first() == QLatin1String("sub-add"))
+        list[1] = loadTarget(list.at(1));
     commandAsync(list);
 }
 
@@ -623,8 +630,12 @@ void MpvObject::processEvents()
             break;
         case MPV_EVENT_END_FILE: {
             auto *end = static_cast<mpv_event_end_file *>(ev->data);
-            if (end->reason == MPV_END_FILE_REASON_ERROR)
-                emit errorOccurred(QString::fromUtf8(mpv_error_string(end->error)));
+            if (end->reason == MPV_END_FILE_REASON_ERROR) {
+                // mpv does not know why an SMB file could not be read
+                const QString why = m_source.startsWith(QLatin1String("flimmersmb://"))
+                        ? SmbClient::lastFileError() : QString();
+                emit errorOccurred(why.isEmpty() ? QString::fromUtf8(mpv_error_string(end->error)) : why);
+            }
             break;
         }
         case MPV_EVENT_LOG_MESSAGE: {
