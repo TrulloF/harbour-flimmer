@@ -246,7 +246,8 @@ ApplicationWindow {
     }
 
     // url: what to play; playlist: optional list of URLs it belongs to (local
-    // videos without one get their folder);
+    // videos without one get their folder, for videos on FTP and SFTP servers
+    // the player reads it);
     // subtitles: optional {videoUrl: [subtitleUrl, ...]}
     function play(url, playlist, subtitles) {
         // One player at a time: a file opened from another app while a video
@@ -260,7 +261,8 @@ ApplicationWindow {
         pageStack.push(Qt.resolvedUrl("pages/PlayerPage.qml"), {
                            url: url,
                            playlist: playlist && playlist.length ? playlist : folderPlaylist(url),
-                           subtitleMap: subtitles || {}
+                           subtitleMap: subtitles || {},
+                           findFolder: !(playlist && playlist.length) && /^s?ftp:/i.test(url)
                        })
     }
 

@@ -13,6 +13,8 @@ Page {
     property string url
     property var playlist: [url]
     property var subtitleMap: ({})
+    // a video on a server, opened without the list of its folder
+    property bool findFolder: false
     property int playlistIndex: 0
     property bool controlsVisible: true
     property string errorText
@@ -103,6 +105,34 @@ Page {
         }
     }
 
+    function addSubtitles() {
+        var subs = subtitleMap[url]
+        if (subs) {
+            for (var i = 0; i < subs.length; i++)
+                player.command(["sub-add", subs[i], "auto"])
+        }
+    }
+
+    // Reads the server folder while the video already plays, so that previous
+    // and next also work for videos opened from the history. Without an answer
+    // the video just stays alone.
+    RemoteBrowser {
+        id: folder
+        onBusyChanged: {
+            if (busy || error)
+                return
+            var urls = videoUrls()
+            var i = urls.indexOf(page.url)
+            if (i < 0)
+                return
+            page.playlistIndex = i
+            page.playlist = urls
+            page.subtitleMap = subtitleMap()
+            if (player.loaded && page.openUrl === page.url)
+                page.addSubtitles()
+        }
+    }
+
     // Answer to the resume question
     function startAsked(fromStart) {
         askingResume = false
@@ -132,10 +162,10 @@ Page {
         onFileLoaded: {
             page.errorText = ""
             page.openUrl = page.url
-            var subs = page.subtitleMap[page.url]
-            if (subs) {
-                for (var i = 0; i < subs.length; i++)
-                    player.command(["sub-add", subs[i], "auto"])
+            page.addSubtitles()
+            if (page.findFolder) {
+                page.findFolder = false
+                folder.open(page.url.substring(0, page.url.lastIndexOf("/") + 1))
             }
         }
         onMediaTitleChanged: if (mediaTitle) appWindow.setRecentTitle(page.url, mediaTitle)
@@ -334,7 +364,9 @@ Page {
         }
         opacity: page.controlsVisible && !page.askingResume ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity { FadeAnimator { duration: 200 } }
+        // no FadeAnimator: it can get stuck on a hidden item (Qt 5.6), then the
+        // controls came back incomplete after the question where to start
+        Behavior on opacity { NumberAnimation { duration: 200 } }
 
         // top: title and stream info
         Rectangle {
