@@ -9,6 +9,8 @@ Page {
 
     allowedOrientations: Orientation.All
 
+    readonly property bool sideBySide: isLandscape && recentModel.count > 0
+
     readonly property var videoFilters: [
         "*.mkv", "*.mp4", "*.m4v", "*.avi", "*.mov", "*.webm", "*.wmv", "*.asf",
         "*.flv", "*.mpg", "*.mpeg", "*.m2ts", "*.mts", "*.ts", "*.vob", "*.ogv",
@@ -85,10 +87,10 @@ Page {
         onTriggered: page.reloadRecent()
     }
 
-    SilicaListView {
-        id: listView
+    // Only carries the pulley menu, so it can be pulled from the whole page.
+    SilicaFlickable {
         anchors.fill: parent
-        model: recentModel
+        contentHeight: Math.max(page.height, sources.y + sources.height)
 
         PullDownMenu {
             // at the top, farthest from the finger, so it is not hit by accident
@@ -110,10 +112,17 @@ Page {
             }
         }
 
-        header: Column {
-            width: listView.width
+        PageHeader {
+            id: header
+            title: "Flimmer"
+        }
 
-            PageHeader { title: "Flimmer" }
+        // The sources stay in place, only the history scrolls: below them in
+        // portrait, next to them in landscape.
+        Column {
+            id: sources
+            anchors.top: header.bottom
+            width: page.sideBySide ? Math.round(page.width / 2) : page.width
 
             SourceItem {
                 icon: "image://theme/icon-m-file-video"
@@ -139,102 +148,123 @@ Page {
                 description: qsTr("HTTP, HLS, FTP, SFTP, RTSP …")
                 onClicked: pageStack.push(Qt.resolvedUrl("OpenUrlDialog.qml"))
             }
-
-            SectionHeader {
-                text: qsTr("Zuletzt abgespielt")
-                visible: recentModel.count > 0
-            }
         }
 
-        delegate: ListItem {
-            id: item
-            contentHeight: Math.max(preview.height, textColumn.height) + 2 * Theme.paddingMedium
-            readonly property bool finished: model.duration > 0 && model.position >= model.duration
-            // the player does not offer to resume in the first seconds either
-            readonly property bool started: model.duration > 0 && model.position >= 5
-            ListView.onRemove: animateRemoval(item)
-
-            // Removing one entry needs no remorse timer: it only forgets the
-            // entry, the file stays. Clearing whole lists keeps one (user's
-            // rule, 2026-12-22).
-            function forget() {
-                appWindow.removeRecent(model.url)
+        SectionHeader {
+            id: recentHeader
+            anchors {
+                top: page.sideBySide ? header.bottom : sources.bottom
+                right: parent.right
+                rightMargin: Theme.horizontalPageMargin
             }
-
-            menu: Component {
-                ContextMenu {
-                    readonly property string path: Util.localPath(model.url)
-                    readonly property bool isFile: path !== "" && fileJobs.exists(path)
-
-                    MenuItem {
-                        text: qsTr("Aus Verlauf entfernen")
-                        onClicked: item.forget()
-                    }
-                    MenuItem {
-                        visible: isFile
-                        text: qsTr("Kopieren")
-                        onClicked: fileActions.transfer(path, false, fileJobs.subtitlesOf(path))
-                    }
-                    MenuItem {
-                        visible: isFile
-                        text: qsTr("Verschieben")
-                        onClicked: fileActions.transfer(path, true, fileJobs.subtitlesOf(path))
-                    }
-                    MenuItem {
-                        visible: isFile
-                        text: qsTr("Datei löschen")
-                        onClicked: fileActions.remove(page, path)
-                    }
-                }
-            }
-            onClicked: appWindow.play(appWindow.completeUrl(model.url))
-
-            VideoPreview {
-                id: preview
-                x: Theme.horizontalPageMargin
-                anchors.verticalCenter: parent.verticalCenter
-                width: Theme.itemSizeExtraLarge
-                height: Math.round(width * 9 / 16)
-                path: Util.localPath(model.url)
-                picture: model.picture
-                progress: item.started ? model.position / model.duration : 0
-                highlighted: item.highlighted
-            }
-
-            Column {
-                id: textColumn
-                anchors {
-                    left: preview.right; right: parent.right
-                    leftMargin: Theme.paddingMedium; rightMargin: Theme.horizontalPageMargin
-                    verticalCenter: parent.verticalCenter
-                }
-                Label {
-                    width: parent.width
-                    text: model.title || Util.fileName(model.url)
-                    truncationMode: TruncationMode.Fade
-                    color: item.highlighted ? Theme.highlightColor : Theme.primaryColor
-                }
-                Label {
-                    width: parent.width
-                    text: Util.hidePassword(model.url)
-                    font.pixelSize: Theme.fontSizeExtraSmall
-                    truncationMode: TruncationMode.Elide
-                    elide: Text.ElideMiddle
-                    color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
-                }
-                Label {
-                    width: parent.width
-                    visible: item.started
-                    text: item.finished ? qsTr("Zu Ende abgespielt")
-                                        : qsTr("%1 von %2").arg(Util.formatTime(model.position))
-                                                           .arg(Util.formatTime(model.duration))
-                    font.pixelSize: Theme.fontSizeExtraSmall
-                    truncationMode: TruncationMode.Fade
-                    color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
-                }
-            }
+            width: listView.width - 2 * Theme.horizontalPageMargin
+            text: qsTr("Zuletzt abgespielt")
+            visible: recentModel.count > 0
         }
 
-        VerticalScrollDecorator { }
+        SilicaListView {
+            id: listView
+            anchors {
+                top: recentHeader.bottom
+                right: parent.right
+            }
+            width: page.sideBySide ? page.width - sources.width : page.width
+            height: Math.max(0, page.height - y)
+            clip: true
+            // an empty list must not take touches from the page
+            visible: recentModel.count > 0
+            model: recentModel
+
+            delegate: ListItem {
+                id: item
+                contentHeight: Math.max(preview.height, textColumn.height) + 2 * Theme.paddingMedium
+                readonly property bool finished: model.duration > 0 && model.position >= model.duration
+                // the player does not offer to resume in the first seconds either
+                readonly property bool started: model.duration > 0 && model.position >= 5
+                ListView.onRemove: animateRemoval(item)
+
+                // Removing one entry needs no remorse timer: it only forgets the
+                // entry, the file stays. Clearing whole lists keeps one (user's
+                // rule, 2026-12-22).
+                function forget() {
+                    appWindow.removeRecent(model.url)
+                }
+
+                menu: Component {
+                    ContextMenu {
+                        readonly property string path: Util.localPath(model.url)
+                        readonly property bool isFile: path !== "" && fileJobs.exists(path)
+
+                        MenuItem {
+                            text: qsTr("Aus Verlauf entfernen")
+                            onClicked: item.forget()
+                        }
+                        MenuItem {
+                            visible: isFile
+                            text: qsTr("Kopieren")
+                            onClicked: fileActions.transfer(path, false, fileJobs.subtitlesOf(path))
+                        }
+                        MenuItem {
+                            visible: isFile
+                            text: qsTr("Verschieben")
+                            onClicked: fileActions.transfer(path, true, fileJobs.subtitlesOf(path))
+                        }
+                        MenuItem {
+                            visible: isFile
+                            text: qsTr("Datei löschen")
+                            onClicked: fileActions.remove(page, path)
+                        }
+                    }
+                }
+                onClicked: appWindow.play(appWindow.completeUrl(model.url))
+
+                VideoPreview {
+                    id: preview
+                    x: Theme.horizontalPageMargin
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Theme.itemSizeExtraLarge
+                    height: Math.round(width * 9 / 16)
+                    path: Util.localPath(model.url)
+                    picture: model.picture
+                    progress: item.started ? model.position / model.duration : 0
+                    highlighted: item.highlighted
+                }
+
+                Column {
+                    id: textColumn
+                    anchors {
+                        left: preview.right; right: parent.right
+                        leftMargin: Theme.paddingMedium; rightMargin: Theme.horizontalPageMargin
+                        verticalCenter: parent.verticalCenter
+                    }
+                    Label {
+                        width: parent.width
+                        text: model.title || Util.fileName(model.url)
+                        truncationMode: TruncationMode.Fade
+                        color: item.highlighted ? Theme.highlightColor : Theme.primaryColor
+                    }
+                    Label {
+                        width: parent.width
+                        text: Util.hidePassword(model.url)
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        truncationMode: TruncationMode.Elide
+                        elide: Text.ElideMiddle
+                        color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
+                    }
+                    Label {
+                        width: parent.width
+                        visible: item.started
+                        text: item.finished ? qsTr("Zu Ende abgespielt")
+                                            : qsTr("%1 von %2").arg(Util.formatTime(model.position))
+                                                               .arg(Util.formatTime(model.duration))
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        truncationMode: TruncationMode.Fade
+                        color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
+                    }
+                }
+            }
+
+            VerticalScrollDecorator { }
+        }
     }
 }

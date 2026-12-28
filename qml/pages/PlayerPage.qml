@@ -510,7 +510,9 @@ Page {
                         }
                     }
                     IconButton {
-                        icon.source: "image://theme/icon-m-media"
+                        // chapters: a timeline in sections with a bookmark
+                        icon.source: Qt.resolvedUrl("../icons/chapters.svg")
+                        icon.sourceSize { width: Math.round(Theme.iconSizeMedium * 1.15); height: Math.round(Theme.iconSizeMedium * 1.15) }
                         icon.color: "white"
                         visible: player.chapters.length > 0
                         onClicked: pageStack.push(Qt.resolvedUrl("ChaptersPage.qml"), { player: player })

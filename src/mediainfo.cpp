@@ -1,10 +1,15 @@
 #include "mediainfo.h"
+#include "remotebrowser.h"
 
+#include <QCollator>
+#include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QFileInfo>
 #include <QMetaObject>
 #include <QPointer>
 #include <QRunnable>
+#include <algorithm>
 
 extern "C" {
 #include <libavformat/avformat.h>
@@ -90,4 +95,29 @@ void MediaInfo::onRead(const QString &path, double seconds)
     m_pending.remove(path);
     m_known.insert(path, seconds);
     emit durationReady(path, seconds);
+}
+
+QStringList MediaInfo::folderOf(const QString &path) const
+{
+    const QFileInfo file(path);
+    const QString kind = RemoteBrowser::kindOf(file.fileName());
+    if (kind != QLatin1String("video") && kind != QLatin1String("audio"))
+        return { path };
+    QStringList names;
+    for (const QString &name : file.dir().entryList(QDir::Files | QDir::Readable)) {
+        if (RemoteBrowser::kindOf(name) == kind)
+            names << name;
+    }
+    if (!names.contains(file.fileName())) // hidden, or gone meanwhile
+        return { path };
+    QCollator collator;
+    collator.setNumericMode(true);
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    std::sort(names.begin(), names.end(), [&collator](const QString &a, const QString &b) {
+        return collator.compare(a, b) < 0;
+    });
+    QStringList out;
+    for (const QString &name : names)
+        out << (name == file.fileName() ? path : file.path() + QLatin1Char('/') + name);
+    return out;
 }

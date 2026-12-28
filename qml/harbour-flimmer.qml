@@ -236,7 +236,17 @@ ApplicationWindow {
     function serverList() { return parseJson(settings.servers) }
     function saveServers(list) { settings.servers = JSON.stringify(list) }
 
-    // url: what to play; playlist: optional list of URLs it belongs to;
+    // The other videos in the folder, so that previous and next also work for
+    // videos opened from the history, the file picker or another app.
+    function folderPlaylist(url) {
+        var path = Util.localPath(url)
+        if (!path)
+            return [url]
+        return mediaInfo.folderOf(path).map(function (p) { return p === path ? url : p })
+    }
+
+    // url: what to play; playlist: optional list of URLs it belongs to (local
+    // videos without one get their folder);
     // subtitles: optional {videoUrl: [subtitleUrl, ...]}
     function play(url, playlist, subtitles) {
         // One player at a time: a file opened from another app while a video
@@ -249,7 +259,7 @@ ApplicationWindow {
         }
         pageStack.push(Qt.resolvedUrl("pages/PlayerPage.qml"), {
                            url: url,
-                           playlist: playlist && playlist.length ? playlist : [url],
+                           playlist: playlist && playlist.length ? playlist : folderPlaylist(url),
                            subtitleMap: subtitles || {}
                        })
     }
