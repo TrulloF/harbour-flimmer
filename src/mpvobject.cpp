@@ -319,6 +319,8 @@ MpvObject::MpvObject(QQuickItem *parent)
     };
     for (const auto &p : observed)
         mpv_observe_property(m_mpv, p.id, p.name, MPV_FORMAT_NODE);
+
+    connect(&m_barTimer, &QTimer::timeout, this, &MpvObject::sampleBars);
 }
 
 MpvObject::~MpvObject()
@@ -594,16 +596,198 @@ void MpvObject::setFillMode(FillMode mode)
     emit fillModeChanged();
 }
 
+void MpvObject::geometryChanged(const QRectF &newGeometry, const QRectF &oldGeometry)
+{
+    QQuickFramebufferObject::geometryChanged(newGeometry, oldGeometry);
+    if (newGeometry.size() != oldGeometry.size())
+        applyFillMode();
+}
+
 void MpvObject::applyFillMode()
 {
     const bool crop = m_fillMode == Crop;
-    setOption(QStringLiteral("keepaspect"), m_fillMode != Stretch);
+    bool stretch = m_fillMode == Stretch;
+    bool overflow = crop;
+    double scaleX = 1, scaleY = 1;
+
+    // Bars in the picture: enlarge it until they are outside of the screen (or
+    // blend with the black beside the picture). Nothing is cut off the frames.
+    if (!m_bars.isNull() && width() > 0 && height() > 0 && !m_videoSize.isEmpty()) {
+        const double fullX = width() / m_videoSize.width();
+        const double fullY = height() / m_videoSize.height();
+        const double innerX = fullX / (1 - 2 * m_bars.x());
+        const double innerY = fullY / (1 - 2 * m_bars.y());
+        const double fit = qMin(fullX, fullY);
+        if (stretch) {
+            stretch = false;        // keepaspect=no would ignore the scale
+            scaleX = innerX / fit;
+            scaleY = innerY / fit;
+        } else if (crop) {
+            scaleX = scaleY = qMax(innerX, innerY) / qMax(fullX, fullY);
+        } else {
+            scaleX = scaleY = qMin(innerX, innerY) / fit;
+        }
+        overflow = crop || fit * scaleX > fullX * 1.001 || fit * scaleY > fullY * 1.001;
+    }
+
+    setOption(QStringLiteral("keepaspect"), !stretch);
     setOption(QStringLiteral("panscan"), crop ? 1.0 : 0.0);
+    setOption(QStringLiteral("video-scale-x"), scaleX);
+    setOption(QStringLiteral("video-scale-y"), scaleY);
     // A cropped picture ends outside the screen, and subtitles placed relative
     // to it would too: place them relative to the screen then. For image
     // subtitles 3rdparty/mpv-patches makes mpv follow sub-use-margins as well.
-    setOption(QStringLiteral("sub-use-margins"), crop);
-    setOption(QStringLiteral("sub-ass-force-margins"), crop);
+    setOption(QStringLiteral("sub-use-margins"), overflow);
+    setOption(QStringLiteral("sub-ass-force-margins"), overflow);
+}
+
+// ---------------------------------------------------------------- black bars
+
+namespace {
+
+const int BarFastInterval = 1500;
+const int BarSlowInterval = 10000;
+const double BarTolerance = 0.004;
+
+// One frame (bgr0) and how much of its lines is not black.
+struct Frame {
+    const uchar *data;
+    int w, h, stride;
+
+    bool lit(int x, int y) const
+    {
+        const uchar *p = data + qint64(y) * stride + 4 * x;
+        return qMax(p[0], qMax(p[1], p[2])) > 32;
+    }
+    double row(int y, int from, int to) const
+    {
+        int n = 0, all = 0;
+        for (int x = from; x < to; x += 3, ++all)
+            n += lit(x, y);
+        return all ? double(n) / all : 0;
+    }
+    double column(int x, int from, int to) const
+    {
+        int n = 0, all = 0;
+        for (int y = from; y < to; y += 3, ++all)
+            n += lit(x, y);
+        return all ? double(n) / all : 0;
+    }
+};
+
+const double Black = 0.005; // a few bright pixels are noise
+
+} // namespace
+
+void MpvObject::setBars(double x, double y)
+{
+    m_barsKnown = x >= 0 && y >= 0;
+    m_bars = m_barsKnown ? QPointF(qMin(x, 0.3), qMin(y, 0.3)) : QPointF();
+    m_barMatches = 0;
+    m_barSamples = 0;
+    m_barPending = false;
+    ++m_barRequest;
+    m_barTimer.stop();
+    applyFillMode();
+}
+
+void MpvObject::sampleBars()
+{
+    if (m_barPending || !m_loaded || m_paused || m_buffering || m_seeking || m_eof
+            || m_lastVideoId <= 0 || !m_rendererReady)
+        return;
+    if (++m_barSamples == 20)
+        m_barTimer.setInterval(BarSlowInterval);
+    const char *cmd[] = { "screenshot-raw", "video", nullptr };
+    m_barPending = mpv_command_async(m_mpv, ++m_barRequest, cmd) >= 0;
+}
+
+void MpvObject::checkBars(const mpv_node *image)
+{
+    Frame f = { nullptr, 0, 0, 0 };
+    size_t size = 0;
+    if (image->format != MPV_FORMAT_NODE_MAP)
+        return;
+    for (int i = 0; i < image->u.list->num; ++i) {
+        const QByteArray key(image->u.list->keys[i]);
+        const mpv_node &v = image->u.list->values[i];
+        if (key == "w") f.w = int(v.u.int64);
+        else if (key == "h") f.h = int(v.u.int64);
+        else if (key == "stride") f.stride = int(v.u.int64);
+        else if (key == "data" && v.format == MPV_FORMAT_BYTE_ARRAY) {
+            f.data = static_cast<const uchar *>(v.u.ba->data);
+            size = v.u.ba->size;
+        }
+    }
+    if (!f.data || f.w < 64 || f.h < 64 || f.stride < 4 * f.w || size < size_t(f.stride) * f.h)
+        return;
+    // a turned picture would mix up the sides
+    if ((f.w > f.h) != (m_videoSize.width() > m_videoSize.height()))
+        return;
+
+    int top = 0, bottom = 0, left = 0, right = 0;
+    while (top < f.h && f.row(top, 0, f.w) <= Black) ++top;
+    if (top == f.h)
+        return; // black frame
+    while (f.row(f.h - 1 - bottom, 0, f.w) <= Black) ++bottom;
+    while (left < f.w && f.column(left, 0, f.h) <= Black) ++left;
+    if (left == f.w)
+        return;
+    while (f.column(f.w - 1 - right, 0, f.h) <= Black) ++right;
+
+    // never more than the smaller of both sides; bars are centred
+    QPointF bars(double(qMin(left, right)) / f.w, double(qMin(top, bottom)) / f.h);
+    if (bars.x() < 0.006) bars.setX(0);
+    if (bars.y() < 0.006) bars.setY(0);
+
+    if (m_barsKnown) {
+        // Films with changing formats: give the picture its room back at once.
+        // A dark scene only looks like larger bars and changes nothing.
+        const QPointF less(qMin(bars.x(), m_bars.x()), qMin(bars.y(), m_bars.y()));
+        if (less.x() < m_bars.x() - BarTolerance || less.y() < m_bars.y() - BarTolerance) {
+            m_bars = less;
+            applyFillMode();
+            emit barsFound(m_bars.x(), m_bars.y());
+        }
+        if (m_bars.isNull())
+            m_barTimer.stop();
+        return;
+    }
+
+    // A dark scene or a logo on black also has black edges. Real bars are equally
+    // wide on both sides, and just inside of at least one of them a good part of
+    // the whole line is picture.
+    const int inX = qMax(3, f.w / 100), inY = qMax(3, f.h / 100);
+    if (bars.x() > 0.3 || bars.y() > 0.3)
+        return;
+    if (bars.y() > 0 && (qAbs(top - bottom) > qMax(2, f.h / 250)
+                         || qMax(f.row(top + inY, 0, f.w),
+                                 f.row(f.h - 1 - bottom - inY, 0, f.w)) < 0.3))
+        return;
+    if (bars.x() > 0 && (qAbs(left - right) > qMax(2, f.w / 250)
+                         || qMax(f.column(left + inX, 0, f.h),
+                                 f.column(f.w - 1 - right - inX, 0, f.h)) < 0.3))
+        return;
+
+    if (m_barMatches > 0 && qAbs(bars.x() - m_barCandidate.x()) < BarTolerance
+            && qAbs(bars.y() - m_barCandidate.y()) < BarTolerance) {
+        ++m_barMatches;
+        m_barCandidate = QPointF(qMin(bars.x(), m_barCandidate.x()), qMin(bars.y(), m_barCandidate.y()));
+    } else {
+        m_barCandidate = bars;
+        m_barMatches = 1;
+    }
+    if (m_barMatches < 3)
+        return;
+    m_barsKnown = true;
+    m_bars = m_barCandidate;
+    if (m_bars.isNull()) {
+        m_barTimer.stop();
+        return;
+    }
+    m_barTimer.setInterval(BarSlowInterval);
+    applyFillMode();
+    emit barsFound(m_bars.x(), m_bars.y());
 }
 
 // ---------------------------------------------------------------- events
@@ -626,7 +810,16 @@ void MpvObject::processEvents()
         }
         case MPV_EVENT_FILE_LOADED:
             applyFillMode(); // positions saved up to 0.3.11 bring their own panscan
+            if (!m_barsKnown || !m_bars.isNull())
+                m_barTimer.start(m_barsKnown ? BarSlowInterval : BarFastInterval);
             emit fileLoaded();
+            break;
+        case MPV_EVENT_COMMAND_REPLY:
+            if (m_barPending && ev->reply_userdata == m_barRequest) {
+                m_barPending = false;
+                if (ev->error >= 0)
+                    checkBars(&static_cast<mpv_event_command *>(ev->data)->result);
+            }
             break;
         case MPV_EVENT_END_FILE: {
             auto *end = static_cast<mpv_event_end_file *>(ev->data);
@@ -724,7 +917,7 @@ void MpvObject::handlePropertyChange(int id, const mpv_node *node)
     case P_Dheight: {
         QSize s = m_videoSize;
         if (id == P_Dwidth) s.setWidth(v.toInt()); else s.setHeight(v.toInt());
-        if (s != m_videoSize) { m_videoSize = s; emit videoSizeChanged(); }
+        if (s != m_videoSize) { m_videoSize = s; applyFillMode(); emit videoSizeChanged(); }
         break;
     }
     case P_Hwdec:

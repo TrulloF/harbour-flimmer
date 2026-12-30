@@ -93,11 +93,13 @@ Page {
         appWindow.addRecent(url, titles[url] || "")
         // Each video keeps its fill mode; a new one starts with that of the
         // video before it, or with Einpassen.
-        var fill = appWindow.recentFillMode(url)
+        var fill = appWindow.recentValue(url, "fill", -1)
         if (fill >= 0)
             player.fillMode = fill
         else
-            appWindow.setRecentFillMode(url, player.fillMode)
+            appWindow.setRecentValue(url, "fill", player.fillMode)
+        var bars = appWindow.recentValue(url, "bars", [-1, -1])
+        player.setBars(bars[0], bars[1])
         player.setOption("force-media-title", titles[url] || "")
         var saved = player.savedPosition(url)
         var mode = appWindow.settings.resumeMode
@@ -168,6 +170,7 @@ Page {
         }
 
         onPausedChanged: if (paused) page.remember()
+        onBarsFound: if (page.openUrl) appWindow.setRecentValue(page.openUrl, "bars", [x, y])
         onFileLoaded: {
             page.errorText = ""
             page.openUrl = page.url
@@ -546,7 +549,7 @@ Page {
                         icon.color: "white"
                         onClicked: {
                             player.fillMode = (player.fillMode + 1) % 3
-                            appWindow.setRecentFillMode(page.url, player.fillMode)
+                            appWindow.setRecentValue(page.url, "fill", player.fillMode)
                             fillHint.show()
                             page.showControls()
                         }

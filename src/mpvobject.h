@@ -5,7 +5,9 @@
 #include <QSharedPointer>
 #include <QVariant>
 #include <QMutex>
+#include <QPointF>
 #include <QSize>
+#include <QTimer>
 
 #include <mpv/client.h>
 
@@ -103,6 +105,12 @@ public:
     void setAudioDelay(double delay);
     void setFillMode(FillMode mode);
 
+    // Black bars that are part of the picture (a wide film in a 16:9 file), as
+    // the share of the width (x) and height (y) on each side. The fill modes
+    // leave them out. Call before load(): what barsFound() told for this video
+    // earlier, or -1, -1 to look for them.
+    Q_INVOKABLE void setBars(double x, double y);
+
     // Opens url (local path or any URL FFmpeg understands). Resumes at the
     // last position if mpv has one stored for it, unless fromStart is set
     // (the other saved choices, such as tracks, still apply).
@@ -150,6 +158,7 @@ signals:
     void audioDelayChanged();
     void fillModeChanged();
 
+    void barsFound(double x, double y);
     void fileLoaded();
     void endReached();
     void errorOccurred(const QString &message);
@@ -158,11 +167,14 @@ private slots:
     void processEvents();
     void onRendererReady();
     void onRendererLost();
+    void sampleBars();
 
 private:
     friend class MpvRenderer;
 
+    void geometryChanged(const QRectF &newGeometry, const QRectF &oldGeometry) override;
     void applyFillMode();
+    void checkBars(const mpv_node *image);
     void handlePropertyChange(int id, const mpv_node *node);
     void updateTracks(const QVariantList &list);
     void saveWatchLater();
@@ -205,6 +217,15 @@ private:
     double m_subPos = 100;
     double m_audioDelay = 0;
     FillMode m_fillMode = Fit;
+
+    QTimer m_barTimer;
+    quint64 m_barRequest = 0;       // reply id of the frame we wait for
+    bool m_barPending = false;
+    bool m_barsKnown = false;
+    QPointF m_bars;                 // in use
+    QPointF m_barCandidate;
+    int m_barMatches = 0;
+    int m_barSamples = 0;
 };
 
 #endif // MPVOBJECT_H
