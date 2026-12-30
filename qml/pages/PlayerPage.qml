@@ -91,6 +91,13 @@ Page {
         url = playlist[i]
         errorText = ""
         appWindow.addRecent(url, titles[url] || "")
+        // Each video keeps its fill mode; a new one starts with that of the
+        // video before it, or with Einpassen.
+        var fill = appWindow.recentFillMode(url)
+        if (fill >= 0)
+            player.fillMode = fill
+        else
+            appWindow.setRecentFillMode(url, player.fillMode)
         player.setOption("force-media-title", titles[url] || "")
         var saved = player.savedPosition(url)
         var mode = appWindow.settings.resumeMode
@@ -539,6 +546,7 @@ Page {
                         icon.color: "white"
                         onClicked: {
                             player.fillMode = (player.fillMode + 1) % 3
+                            appWindow.setRecentFillMode(page.url, player.fillMode)
                             fillHint.show()
                             page.showControls()
                         }

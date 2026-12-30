@@ -33,8 +33,8 @@ ApplicationWindow {
         property bool showAllFiles: false
         property bool videoList: false        // list instead of thumbnail grid
         property string videoSort: "date"    // date, name, size, folder
-        // JSON: [{url, title, time, position, duration}], times of the video
-        // in seconds; URLs never contain passwords
+        // JSON: [{url, title, time, position, duration, fill}], times of the
+        // video in seconds, fill = fill mode; URLs never contain passwords
         property string recent: "[]"
         onRecentChanged: recentPictures.keepOnly(appWindow.recentList().map(function (e) { return e.url }))
         // JSON: [{name, scheme, host, port, user, path}]; passwords are in
@@ -214,6 +214,25 @@ ApplicationWindow {
                 settings.recent = JSON.stringify(list)
             }
             return
+        }
+    }
+
+    // Fill mode (MpvPlayer.FillMode) the video was last watched with, or -1
+    function recentFillMode(url) {
+        url = Util.splitCredentials(url).base
+        var known = recentList().filter(function (e) { return e.url === url && e.fill !== undefined })
+        return known.length ? known[0].fill : -1
+    }
+
+    function setRecentFillMode(url, mode) {
+        url = Util.splitCredentials(url).base
+        var list = recentList()
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].url === url && list[i].fill !== mode) {
+                list[i].fill = mode
+                settings.recent = JSON.stringify(list)
+                return
+            }
         }
     }
 
