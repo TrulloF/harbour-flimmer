@@ -417,11 +417,6 @@ Benutzt libmpv, FFmpeg, libssh und libsmb2.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="24"/>
-        <source>Datei wählen</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../qml/pages/MainPage.qml" line="105"/>
         <source>Einstellungen</source>
         <translation type="unfinished"></translation>
@@ -1071,6 +1066,57 @@ Benutzt libmpv, FFmpeg, libssh und libsmb2.</source>
     <message>
         <location filename="../qml/harbour-flimmer.qml" line="86"/>
         <source>Passwort konnte nicht verschlüsselt gespeichert werden: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FilesPage</name>
+    <message>
+        <location filename="../qml/pages/FilesPage.qml"/>
+        <source>Versteckte Dateien ausblenden</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FilesPage.qml"/>
+        <source>Versteckte Dateien zeigen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FilesPage.qml"/>
+        <source>Sortieren</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FilesPage.qml"/>
+        <source>Ordner kann nicht geöffnet werden</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FilesPage.qml"/>
+        <source>Keine Mediendateien</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PlacesPage</name>
+    <message>
+        <location filename="../qml/pages/PlacesPage.qml"/>
+        <source>Dateien</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PlacesPage.qml"/>
+        <source>Persönlicher Ordner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PlacesPage.qml"/>
+        <source>Systemdateien</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PlacesPage.qml"/>
+        <source>Speicherkarte</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

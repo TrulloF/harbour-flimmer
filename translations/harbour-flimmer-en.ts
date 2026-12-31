@@ -418,11 +418,6 @@ Uses libmpv, FFmpeg, libssh and libsmb2.</translation>
         <translation>History cleared</translation>
     </message>
     <message>
-        <location filename="../qml/pages/MainPage.qml" line="24"/>
-        <source>Datei wählen</source>
-        <translation>Choose file</translation>
-    </message>
-    <message>
         <location filename="../qml/pages/MainPage.qml" line="105"/>
         <source>Einstellungen</source>
         <translation>Settings</translation>
@@ -1073,6 +1068,57 @@ Uses libmpv, FFmpeg, libssh and libsmb2.</translation>
         <location filename="../qml/harbour-flimmer.qml" line="86"/>
         <source>Passwort konnte nicht verschlüsselt gespeichert werden: %1</source>
         <translation>Could not store the password encrypted: %1</translation>
+    </message>
+</context>
+<context>
+    <name>FilesPage</name>
+    <message>
+        <location filename="../qml/pages/FilesPage.qml"/>
+        <source>Versteckte Dateien ausblenden</source>
+        <translation>Hide hidden files</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FilesPage.qml"/>
+        <source>Versteckte Dateien zeigen</source>
+        <translation>Show hidden files</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FilesPage.qml"/>
+        <source>Sortieren</source>
+        <translation>Sort</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FilesPage.qml"/>
+        <source>Ordner kann nicht geöffnet werden</source>
+        <translation>Cannot open folder</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/FilesPage.qml"/>
+        <source>Keine Mediendateien</source>
+        <translation>No media files</translation>
+    </message>
+</context>
+<context>
+    <name>PlacesPage</name>
+    <message>
+        <location filename="../qml/pages/PlacesPage.qml"/>
+        <source>Dateien</source>
+        <translation>Files</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PlacesPage.qml"/>
+        <source>Persönlicher Ordner</source>
+        <translation>Home folder</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PlacesPage.qml"/>
+        <source>Systemdateien</source>
+        <translation>System files</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/PlacesPage.qml"/>
+        <source>Speicherkarte</source>
+        <translation>Memory card</translation>
     </message>
 </context>
 </TS>

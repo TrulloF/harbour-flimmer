@@ -227,6 +227,13 @@ Page {
             contentHeight: gridView.cellHeight
             menu: Component { FileMenu { path: model.path; owner: page } }
 
+            CountdownRow {
+                countdowns: fileActions.countdowns
+                owner: page
+                path: model.path
+                target: cell.contentItem
+            }
+
             VideoPreview {
                 id: preview
                 anchors { fill: parent; margins: Theme.paddingSmall / 2 }
@@ -299,6 +306,13 @@ Page {
             id: item
             contentHeight: Math.max(preview.height, textColumn.height) + 2 * Theme.paddingMedium
             menu: Component { FileMenu { path: model.path; owner: page } }
+
+            CountdownRow {
+                countdowns: fileActions.countdowns
+                owner: page
+                path: model.path
+                target: item.contentItem
+            }
 
             VideoPreview {
                 id: preview

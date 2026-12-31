@@ -45,6 +45,14 @@ ApplicationWindow {
 
     // ---- copy, move, delete ------------------------------------------------
 
+    // files shown under "Dateien"
+    readonly property var mediaFilters: [
+        "*.mkv", "*.mp4", "*.m4v", "*.avi", "*.mov", "*.webm", "*.wmv", "*.asf",
+        "*.flv", "*.mpg", "*.mpeg", "*.m2ts", "*.mts", "*.ts", "*.vob", "*.ogv",
+        "*.3gp", "*.divx", "*.rm", "*.rmvb", "*.f4v", "*.m3u8",
+        "*.mp3", "*.m4a", "*.flac", "*.ogg", "*.opus", "*.wav", "*.mka"
+    ]
+
     FileActions {
         id: fileActions
         onDone: if (op !== "copy") appWindow.recentFileGone(path, target)
@@ -261,7 +269,7 @@ ApplicationWindow {
     function saveServers(list) { settings.servers = JSON.stringify(list) }
 
     // The other videos in the folder, so that previous and next also work for
-    // videos opened from the history, the file picker or another app.
+    // videos opened from the history, the file list or another app.
     function folderPlaylist(url) {
         var path = Util.localPath(url)
         if (!path)

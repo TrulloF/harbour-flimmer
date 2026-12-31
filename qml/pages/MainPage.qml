@@ -1,6 +1,5 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
-import Sailfish.Pickers 1.0
 import "../components"
 import "../components/Util.js" as Util
 
@@ -10,22 +9,6 @@ Page {
     allowedOrientations: Orientation.All
 
     readonly property bool sideBySide: isLandscape && recentModel.count > 0
-
-    readonly property var videoFilters: [
-        "*.mkv", "*.mp4", "*.m4v", "*.avi", "*.mov", "*.webm", "*.wmv", "*.asf",
-        "*.flv", "*.mpg", "*.mpeg", "*.m2ts", "*.mts", "*.ts", "*.vob", "*.ogv",
-        "*.3gp", "*.divx", "*.rm", "*.rmvb", "*.f4v", "*.m3u8",
-        "*.mp3", "*.m4a", "*.flac", "*.ogg", "*.opus", "*.wav", "*.mka"
-    ]
-
-    Component {
-        id: filePicker
-        FilePickerPage {
-            title: qsTr("Datei wählen")
-            nameFilters: page.videoFilters
-            onSelectedContentPropertiesChanged: appWindow.playLater(selectedContentProperties.filePath)
-        }
-    }
 
     ListModel { id: recentModel }
 
@@ -134,7 +117,7 @@ Page {
                 icon: "image://theme/icon-m-file-folder"
                 text: qsTr("Dateien")
                 description: qsTr("Alle Ordner und Speicherkarte")
-                onClicked: pageStack.push(filePicker)
+                onClicked: pageStack.push(Qt.resolvedUrl("PlacesPage.qml"))
             }
             SourceItem {
                 icon: "image://theme/icon-m-computer"
@@ -217,6 +200,13 @@ Page {
                     }
                 }
                 onClicked: appWindow.play(appWindow.completeUrl(model.url))
+
+                CountdownRow {
+                    countdowns: fileActions.countdowns
+                    owner: page
+                    path: Util.localPath(model.url)
+                    target: item.contentItem
+                }
 
                 VideoPreview {
                     id: preview

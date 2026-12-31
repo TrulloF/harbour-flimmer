@@ -5,7 +5,7 @@ import Sailfish.Silica 1.0
 // files beside it along; deleting removes only the video itself.
 ContextMenu {
     property string path
-    property Item owner // page that shows the remorse bar
+    property Item owner // page with the list, see CountdownRow
 
     MenuItem {
         text: qsTr("Kopieren")
