@@ -207,6 +207,7 @@ private:
     QVariantList m_chapters;
     int m_audioId = -1;
     int m_subtitleId = -1;
+    int m_savedSubtitleId = -1;
     QString m_videoCodec;
     QString m_audioCodec;
     QSize m_videoSize;

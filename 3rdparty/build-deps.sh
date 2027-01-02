@@ -41,7 +41,7 @@ LIBSMB2=libsmb2-6.3
 MPV=mpv-0.36.0
 # mpv is built again for every FFmpeg version; bump when 3rdparty/mpv-patches
 # changes
-MPV_STAMP=$MPV-$FFMPEG-p2
+MPV_STAMP=$MPV-$FFMPEG-p3
 
 if [ "${1:-}" = "--prefix" ]; then
     echo "$PREFIX"

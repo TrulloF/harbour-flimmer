@@ -1,0 +1,64 @@
+Matroska: show image subtitles (PGS, DVD) after seeking into the middle of one.
+Their end is often missing in the index; mpv then started reading after them.
+
+--- a/demux/demux_mkv.c
++++ b/demux/demux_mkv.c
+@@ -3014,6 +3014,50 @@
+     return 0;
+ }
+ 
++// Subtitles whose end is not in the index (usually image subtitles): return a
++// position from which the subtitle that is visible at the seek target is read,
++// too. Limited in time and bytes, because everything from there is read.
++static uint64_t get_subtitle_preroll_pos(struct mkv_demuxer *mkv_d, int seek_id,
++                                         struct mkv_index *index, uint64_t pos)
++{
++    const uint64_t max_bytes = 8 * 1024 * 1024;
++    double max_f = mkv_d->opts->subtitle_preroll_secs_index * 1e9 / mkv_d->tc_scale;
++    int64_t max_tc = max_f >= (double)INT64_MAX ? INT64_MAX : (int64_t)max_f;
++
++    for (int t = 0; t < mkv_d->num_tracks; t++) {
++        struct mkv_track *track = mkv_d->tracks[t];
++        if (track->type != MATROSKA_TRACK_SUBTITLE ||
++            !demux_stream_is_selected(track->stream))
++            continue;
++
++        bool indexed = false;
++        struct mkv_index *last = NULL;  // last subtitle before the target
++        struct mkv_index *first = NULL; // earliest usable seek point
++        for (size_t i = 0; i < mkv_d->num_indexes; i++) {
++            struct mkv_index *cur = &mkv_d->indexes[i];
++            bool is_sub = cur->tnum == track->tnum;
++            indexed |= is_sub;
++            if (cur->timecode > index->timecode || cur->filepos > index->filepos)
++                continue;
++            if (is_sub && (!last || cur->timecode >= last->timecode))
++                last = cur;
++            if ((seek_id < 0 || cur->tnum == seek_id) &&
++                index->timecode - cur->timecode <= max_tc &&
++                index->filepos - cur->filepos <= max_bytes &&
++                (!first || cur->filepos < first->filepos))
++                first = cur;
++        }
++
++        struct mkv_index *target = indexed ? last : first;
++        // With a duration, the caller has already taken care of it.
++        if (target && !(indexed && target->duration > 0) &&
++            index->timecode - target->timecode <= max_tc &&
++            index->filepos - target->filepos <= max_bytes)
++            pos = MPMIN(pos, target->filepos);
++    }
++    return pos;
++}
++
+ static struct mkv_index *seek_with_cues(struct demuxer *demuxer, int seek_id,
+                                         int64_t target_timecode, int flags)
+ {
+@@ -3080,6 +3124,7 @@
+             }
+             if (prev_target)
+                 seek_pos = prev_target;
++            seek_pos = get_subtitle_preroll_pos(mkv_d, seek_id, index, seek_pos);
+         }
+ 
+         mkv_d->cluster_end = 0;

@@ -256,6 +256,9 @@ MpvObject::MpvObject(QQuickItem *parent)
     // Subtitles
     opt("sub-auto", "fuzzy");
     opt("sub-codepage", "auto");
+    // Also read the subtitle that is already on at the seek target, for every
+    // kind of seek (limited by 3rdparty/mpv-patches/0002).
+    opt("demuxer-mkv-subtitle-preroll", "yes");
     // Size and place subtitles relative to the video, not the window: in
     // portrait the window is much taller than the picture, which would make
     // the font huge and put the text at the bottom of the screen.
@@ -404,6 +407,8 @@ static QString loadTarget(const QString &url)
     return RemoteBrowser::playUrl(url);
 }
 
+static QByteArray savedValue(const QString &fileName, const QByteArray &key);
+
 void MpvObject::load(const QString &url, bool fromStart)
 {
     const QString target = loadTarget(url);
@@ -416,6 +421,7 @@ void MpvObject::load(const QString &url, bool fromStart)
         return;
     }
     saveWatchLater();
+    m_savedSubtitleId = savedValue(watchLaterFile(url), "sid").toInt(); // 0: none or "no"
     m_eof = false;
     m_lastVideoId = -1;
     m_source = target;
@@ -441,20 +447,24 @@ QString MpvObject::watchLaterFile(const QString &url)
     return watchLaterDir() + QLatin1Char('/') + QString::fromLatin1(md5.toHex().toUpper());
 }
 
-double MpvObject::savedPosition(const QString &url) const
+static QByteArray savedValue(const QString &fileName, const QByteArray &key)
 {
-    QFile file(watchLaterFile(url));
+    QFile file(fileName);
     if (!file.open(QIODevice::ReadOnly))
-        return -1;
+        return QByteArray();
     while (!file.atEnd()) {
         const QByteArray line = file.readLine().trimmed();
-        if (line.startsWith("start=")) {
-            bool ok = false;
-            const double pos = line.mid(6).toDouble(&ok);
-            return ok ? pos : -1;
-        }
+        if (line.startsWith(key + '='))
+            return line.mid(key.size() + 1);
     }
-    return -1;
+    return QByteArray();
+}
+
+double MpvObject::savedPosition(const QString &url) const
+{
+    bool ok = false;
+    const double pos = savedValue(watchLaterFile(url), "start").toDouble(&ok);
+    return ok ? pos : -1;
 }
 
 void MpvObject::stop()
@@ -575,6 +585,7 @@ void MpvObject::setAudioId(int id)
 
 void MpvObject::setSubtitleId(int id)
 {
+    m_savedSubtitleId = -1;
     if (id < 0)
         setOption(QStringLiteral("sid"), QStringLiteral("no"));
     else
@@ -975,6 +986,14 @@ void MpvObject::updateTracks(const QVariantList &list)
             m_videoCodec = t.value("codec").toString();
             m_lastVideoId = track["id"].toInt();
         }
+    }
+    // Subtitle files on a server are added after loading. mpv has dropped the
+    // saved choice of such a file by then, because the track did not exist yet.
+    for (const QVariant &t : m_subtitleTracks) {
+        const QVariantMap track = t.toMap();
+        if (m_subtitleId < 0 && m_savedSubtitleId > 0 && track["external"].toBool()
+                && track["id"].toInt() == m_savedSubtitleId)
+            setSubtitleId(m_savedSubtitleId);   // only once
     }
     emit tracksChanged();
 }
