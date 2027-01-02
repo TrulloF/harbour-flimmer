@@ -2,6 +2,13 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="de_DE">
 <context>
+    <name>RemoteBrowser</name>
+    <message>
+        <source>Der Server bietet keine Verschlüsselung (FTPS) an</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AboutPage</name>
     <message>
         <location filename="../qml/pages/AboutPage.qml" line="18"/>
@@ -516,7 +523,7 @@ Benutzt libmpv, FFmpeg, libssh und libsmb2.</source>
     </message>
     <message>
         <location filename="../qml/pages/OpenUrlDialog.qml" line="46"/>
-        <source>Unterstützt werden u. a. HTTP(S), HLS (.m3u8), DASH, SMB, WebDAV (dav://, davs://), FTP, SFTP, RTSP, RTMP und UDP. Zugangsdaten können in der Adresse stehen: ftp://benutzer:passwort@server/pfad/film.mkv</source>
+        <source>Unterstützt werden u. a. HTTP(S), HLS (.m3u8), DASH, SMB, WebDAV (dav://, davs://), FTP(S), SFTP, RTSP, RTMP und UDP. Zugangsdaten können in der Adresse stehen: ftp://benutzer:passwort@server/pfad/film.mkv</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -560,6 +567,10 @@ Benutzt libmpv, FFmpeg, libssh und libsmb2.</source>
 </context>
 <context>
     <name>ServerDialog</name>
+    <message>
+        <source>Verschlüsselt (explizites TLS), auch für die Fritz!Box aus dem Internet</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <location filename="../qml/pages/ServerDialog.qml" line="52"/>
         <source>Server bearbeiten</source>
@@ -653,7 +664,7 @@ Benutzt libmpv, FFmpeg, libssh und libsmb2.</source>
     </message>
     <message>
         <location filename="../qml/pages/ServerDialog.qml" line="148"/>
-        <source>Das Passwort wird verschlüsselt in Sailfish Secrets gespeichert und ist an die Gerätesperre gebunden. Bei SFTP merkt sich Flimmer den Schlüssel des Servers beim ersten Verbinden und verbindet sich nicht, wenn er sich ändert.</source>
+        <source>Das Passwort wird verschlüsselt in Sailfish Secrets gespeichert und ist an die Gerätesperre gebunden. Bei SFTP und FTPS merkt sich Flimmer den Schlüssel des Servers beim ersten Verbinden und verbindet sich nicht, wenn er sich ändert.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

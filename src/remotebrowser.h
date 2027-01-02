@@ -6,7 +6,7 @@
 #include <QAbstractListModel>
 #include <QVector>
 
-// QML type "RemoteBrowser": lists a folder on a server. ftp:// and sftp:// use
+// QML type "RemoteBrowser": lists a folder on a server. ftp(s):// and sftp:// use
 // FFmpeg's avio_open_dir, so browsing and playback use the same protocol code
 // and the same credentials in the URL; smb:// see smbclient.h, dav://, davs://
 // and dlna:// see httpclient.h.
@@ -19,7 +19,7 @@ class RemoteBrowser : public QAbstractListModel
     Q_PROPERTY(bool atRoot READ atRoot NOTIFY urlChanged)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
-    // the SFTP server shows another key than the remembered one
+    // the SFTP or FTPS server shows another key than the remembered one
     Q_PROPERTY(bool hostKeyChanged READ hostKeyChanged NOTIFY errorChanged)
     Q_PROPERTY(bool showAllFiles READ showAllFiles WRITE setShowAllFiles NOTIFY showAllFilesChanged)
 
@@ -49,8 +49,9 @@ public:
     Q_INVOKABLE void up();
     // Accepts the server's new key: forgets the old one and connects again.
     Q_INVOKABLE void trustHostKey();
-    // known_hosts file for FFmpeg (patch 0003), set once in main()
-    static void setKnownHostsFile(const QString &path);
+    // files with the known servers for FFmpeg, set once in main(): known_hosts
+    // for SFTP (patch 0003), the certificates for FTPS (patch 0005)
+    static void setKnownServerFiles(const QString &hosts, const QString &certificates);
     // URL of an entry of the current directory.
     Q_INVOKABLE QString childUrl(const QString &name) const;
     // {url: name} of the files, if the name does not follow from the URL

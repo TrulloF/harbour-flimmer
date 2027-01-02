@@ -1,6 +1,6 @@
 Name:       harbour-flimmer
 Summary:    Lean video player based on libmpv and FFmpeg
-Version:    0.4.7
+Version:    0.4.8
 Release:    1
 Group:      Qt/Qt
 License:    GPLv3
@@ -44,7 +44,7 @@ BuildRequires:  pkgconfig(libpulse)
 Flimmer plays almost any video format with its own FFmpeg and libmpv:
 embedded and external subtitles (SRT, ASS/SSA, VTT, PGS, DVD/DVB),
 audio and subtitle track selection, and playback from local files,
-HTTP(S), HLS, SMB, WebDAV, FTP and SFTP servers and DLNA media servers.
+HTTP(S), HLS, SMB, WebDAV, FTP(S) and SFTP servers and DLNA media servers.
 
 %define src_root %{_sourcedir}/..
 %define privlib %{_datadir}/%{name}/lib

@@ -43,7 +43,8 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     std::setlocale(LC_NUMERIC, "C");
     const QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(dataDir);
-    RemoteBrowser::setKnownHostsFile(dataDir + QStringLiteral("/known_hosts"));
+    RemoteBrowser::setKnownServerFiles(dataDir + QStringLiteral("/known_hosts"),
+                                       dataDir + QStringLiteral("/known_certificates"));
     avformat_network_init();
 
     // settings file of the app, the same type in all of our dconf-free apps

@@ -32,7 +32,7 @@ JOBS=${JOBS:-$(nproc)}
 FFMPEG=ffmpeg-6.1.7
 # bump when 3rdparty/ffmpeg-droid, 3rdparty/ffmpeg-patches or src/droidglue.*
 # change, to rebuild FFmpeg
-FFMPEG_STAMP=$FFMPEG-droid4
+FFMPEG_STAMP=$FFMPEG-droid5
 DAV1D=dav1d-1.4.3
 LIBASS=libass-0.17.3
 UCHARDET=uchardet-0.0.8
@@ -41,7 +41,7 @@ LIBSMB2=libsmb2-6.3
 MPV=mpv-0.36.0
 # mpv is built again for every FFmpeg version; bump when 3rdparty/mpv-patches
 # changes
-MPV_STAMP=$MPV-$FFMPEG-p3
+MPV_STAMP=$MPV-$FFMPEG-p4
 
 if [ "${1:-}" = "--prefix" ]; then
     echo "$PREFIX"
@@ -171,7 +171,7 @@ if need $FFMPEG_STAMP; then
     log "building $FFMPEG"
     unpack $FFMPEG
     patch_ffmpeg_droid
-    # backports and fixes (HLS WebVTT subtitles), applied in name order
+    # backports and fixes (HLS WebVTT subtitles, SFTP host keys, FTPS), applied in name order
     for p in "$HERE"/ffmpeg-patches/*.patch; do
         log "applying $(basename "$p")"
         patch -p1 --no-backup-if-mismatch < "$p"

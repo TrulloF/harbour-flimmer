@@ -22,7 +22,7 @@ from the system ones (`.so.59`), so nothing on the system is replaced.
 - "Recently played" list with preview picture and how far each video was played
 - Audio and subtitle track selection, preferring the system language, then English
 - Sources: local files (media library or file browser), HTTP(S), HLS, DASH,
-  FTP, SFTP, RTSP, RTMP, UDP; a browser for SMB, WebDAV, FTP and
+  FTP(S), SFTP, RTSP, RTMP, UDP; a browser for SMB, WebDAV, FTP(S) and
   SFTP servers (saved) and for DLNA/UPnP media servers (found by themselves);
   "Open with" from other apps
 - Resumes each file where you stopped (with its track choices)
@@ -35,12 +35,12 @@ from the system ones (`.so.59`), so nothing on the system is replaced.
 |---|---|
 | `3rdparty/build-deps.sh` | builds dav1d, uchardet, libssh, libsmb2, libass, FFmpeg 6.1 and libmpv 0.36 |
 | `3rdparty/tarballs/` | source tarballs (not in git, see below) |
-| `3rdparty/ffmpeg-patches/` | patches applied to FFmpeg (HLS WebVTT subtitles, SFTP host key check, HLS defaults for mpv) |
+| `3rdparty/ffmpeg-patches/` | patches applied to FFmpeg (HLS WebVTT subtitles, SFTP host key check, FTPS, HLS defaults for mpv) |
 | `3rdparty/mpv-patches/` | patches applied to mpv (subtitles stay on the screen when the video is cropped, image subtitles after seeking in Matroska files) |
 | `3rdparty/ffmpeg-droid/`, `src/droidglue.*` | FFmpeg decoders that use the phone's Android hardware decoders through droidmedia |
 | `3rdparty/droidmedia/include/` | droidmedia headers (Apache 2.0) |
 | `src/mpvobject.*` | QML item `MpvPlayer`: libmpv + OpenGL render API in a `QQuickFramebufferObject` |
-| `src/remotebrowser.*` | QML model `RemoteBrowser`: folders on servers; FTP/SFTP with FFmpeg's `avio_open_dir` |
+| `src/remotebrowser.*` | QML model `RemoteBrowser`: folders on servers; FTP(S)/SFTP with FFmpeg's `avio_open_dir` |
 | `src/smbclient.*` | SMB 2/3 with libsmb2: shares, folders, and files for mpv (`mpv_stream_cb`) |
 | `src/httpclient.*` | WebDAV and DLNA folders, search for media servers (`MediaServers`) |
 | `src/secretstore.*` | server passwords in Sailfish Secrets |

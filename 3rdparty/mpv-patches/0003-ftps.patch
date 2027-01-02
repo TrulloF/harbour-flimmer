@@ -1,0 +1,15 @@
+Subject: stream_lavf: let ftps:// through to FFmpeg
+
+Goes with 3rdparty/ffmpeg-patches/0005-ftps.patch. Written for Flimmer.
+
+--- a/stream/stream_lavf.c
++++ b/stream/stream_lavf.c
+@@ -433,7 +433,7 @@
+   .name = "ffmpeg",
+   .open = open_f,
+   .protocols = (const char *const[]){
+-     "lavf", "ffmpeg", "udp", "ftp", "tcp", "tls", "unix", "sftp", "md5",
++     "lavf", "ffmpeg", "udp", "ftp", "ftps", "tcp", "tls", "unix", "sftp", "md5",
+      "concat", "smb",
+      NULL },
+   .stream_origin = STREAM_ORIGIN_UNSAFE,

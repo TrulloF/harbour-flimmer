@@ -2,6 +2,13 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en_GB">
 <context>
+    <name>RemoteBrowser</name>
+    <message>
+        <source>Der Server bietet keine Verschlüsselung (FTPS) an</source>
+        <translation>The server does not offer encryption (FTPS)</translation>
+    </message>
+</context>
+<context>
     <name>AboutPage</name>
     <message>
         <location filename="../qml/pages/AboutPage.qml" line="18"/>
@@ -517,8 +524,8 @@ Uses libmpv, FFmpeg, libssh and libsmb2.</translation>
     </message>
     <message>
         <location filename="../qml/pages/OpenUrlDialog.qml" line="46"/>
-        <source>Unterstützt werden u. a. HTTP(S), HLS (.m3u8), DASH, SMB, WebDAV (dav://, davs://), FTP, SFTP, RTSP, RTMP und UDP. Zugangsdaten können in der Adresse stehen: ftp://benutzer:passwort@server/pfad/film.mkv</source>
-        <translation>Supported are HTTP(S), HLS (.m3u8), DASH, SMB, WebDAV (dav://, davs://), FTP, SFTP, RTSP, RTMP and UDP, among others. Credentials can be part of the address: ftp://user:password@server/path/film.mkv</translation>
+        <source>Unterstützt werden u. a. HTTP(S), HLS (.m3u8), DASH, SMB, WebDAV (dav://, davs://), FTP(S), SFTP, RTSP, RTMP und UDP. Zugangsdaten können in der Adresse stehen: ftp://benutzer:passwort@server/pfad/film.mkv</source>
+        <translation>Supported are HTTP(S), HLS (.m3u8), DASH, SMB, WebDAV (dav://, davs://), FTP(S), SFTP, RTSP, RTMP and UDP, among others. Credentials can be part of the address: ftp://user:password@server/path/film.mkv</translation>
     </message>
 </context>
 <context>
@@ -561,6 +568,10 @@ Uses libmpv, FFmpeg, libssh and libsmb2.</translation>
 </context>
 <context>
     <name>ServerDialog</name>
+    <message>
+        <source>Verschlüsselt (explizites TLS), auch für die Fritz!Box aus dem Internet</source>
+        <translation>Encrypted (explicit TLS), also for the Fritz!Box over the internet</translation>
+    </message>
     <message>
         <location filename="../qml/pages/ServerDialog.qml" line="52"/>
         <source>Server bearbeiten</source>
@@ -654,8 +665,8 @@ Uses libmpv, FFmpeg, libssh and libsmb2.</translation>
     </message>
     <message>
         <location filename="../qml/pages/ServerDialog.qml" line="148"/>
-        <source>Das Passwort wird verschlüsselt in Sailfish Secrets gespeichert und ist an die Gerätesperre gebunden. Bei SFTP merkt sich Flimmer den Schlüssel des Servers beim ersten Verbinden und verbindet sich nicht, wenn er sich ändert.</source>
-        <translation>The password is stored encrypted in Sailfish Secrets and bound to the device lock. With SFTP, Flimmer remembers the server key at the first connection and does not connect if it changes.</translation>
+        <source>Das Passwort wird verschlüsselt in Sailfish Secrets gespeichert und ist an die Gerätesperre gebunden. Bei SFTP und FTPS merkt sich Flimmer den Schlüssel des Servers beim ersten Verbinden und verbindet sich nicht, wenn er sich ändert.</source>
+        <translation>The password is stored encrypted in Sailfish Secrets and bound to the device lock. With SFTP and FTPS, Flimmer remembers the server key at the first connection and does not connect if it changes.</translation>
     </message>
 </context>
 <context>

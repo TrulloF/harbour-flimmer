@@ -14,8 +14,8 @@ Dialog {
     property bool passwordUnreadable: false
     property var result: null
 
-    readonly property var schemes: ["smb", "dav", "davs", "ftp", "sftp"]
-    readonly property var ports: ["445", "80", "443", "21", "22"]
+    readonly property var schemes: ["smb", "dav", "davs", "ftp", "ftps", "sftp"]
+    readonly property var ports: ["445", "80", "443", "21", "21", "22"]
     readonly property string scheme: schemes[schemeBox.currentIndex]
 
     allowedOrientations: Orientation.All
@@ -60,12 +60,14 @@ Dialog {
                 description: dialog.scheme === "smb" ? qsTr("Freigaben von NAS, Router und Windows (SMB 2 und 3)")
                            : dialog.scheme === "dav" ? qsTr("Ohne Verschlüsselung, nur für das Heimnetz")
                            : dialog.scheme === "davs" ? qsTr("Nextcloud, ownCloud und NAS")
-                           : dialog.scheme === "ftp" ? qsTr("Ohne Verschlüsselung, nur für das Heimnetz") : ""
+                           : dialog.scheme === "ftp" ? qsTr("Ohne Verschlüsselung, nur für das Heimnetz")
+                           : dialog.scheme === "ftps" ? qsTr("Verschlüsselt (explizites TLS), auch für die Fritz!Box aus dem Internet") : ""
                 menu: ContextMenu {
                     MenuItem { text: "SMB" }
                     MenuItem { text: "WebDAV (HTTP)" }
                     MenuItem { text: "WebDAV (HTTPS)" }
                     MenuItem { text: "FTP" }
+                    MenuItem { text: "FTPS (TLS)" }
                     MenuItem { text: "SFTP (SSH)" }
                 }
             }
@@ -145,7 +147,7 @@ Dialog {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryHighlightColor
-                text: qsTr("Das Passwort wird verschlüsselt in Sailfish Secrets gespeichert und ist an die Gerätesperre gebunden. Bei SFTP merkt sich Flimmer den Schlüssel des Servers beim ersten Verbinden und verbindet sich nicht, wenn er sich ändert.")
+                text: qsTr("Das Passwort wird verschlüsselt in Sailfish Secrets gespeichert und ist an die Gerätesperre gebunden. Bei SFTP und FTPS merkt sich Flimmer den Schlüssel des Servers beim ersten Verbinden und verbindet sich nicht, wenn er sich ändert.")
             }
         }
 

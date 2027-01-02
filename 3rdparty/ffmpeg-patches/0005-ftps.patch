@@ -1,0 +1,740 @@
+Subject: avformat/ftp: add ftps, FTP with explicit TLS (RFC 4217)
+
+FFmpeg has no FTPS. ftps:// switches to TLS before the login and encrypts the
+data connections, too; it never falls back to a connection without TLS. The
+TLS session of the control connection is offered again for the data, many
+servers insist on that. Certificates that no authority signed are remembered
+in the file named by FLIMMER_KNOWN_CERTS and must stay the same
+(AVERROR(EKEYREJECTED) otherwise, before the login).
+
+Written for Flimmer.
+
+--- a/configure
++++ b/configure
+@@ -3632,6 +3632,8 @@
+ ffrtmphttp_protocol_conflict="librtmp_protocol"
+ ffrtmphttp_protocol_select="http_protocol"
+ ftp_protocol_select="tcp_protocol"
++ftps_protocol_deps="openssl"
++ftps_protocol_select="tcp_protocol"
+ gopher_protocol_select="tcp_protocol"
+ gophers_protocol_select="tls_protocol"
+ http_protocol_select="tcp_protocol"
+--- a/libavformat/Makefile
++++ b/libavformat/Makefile
+@@ -664,6 +664,7 @@
+ OBJS-$(CONFIG_FILE_PROTOCOL)             += file.o
+ OBJS-$(CONFIG_FD_PROTOCOL)               += file.o
+ OBJS-$(CONFIG_FTP_PROTOCOL)              += ftp.o urldecode.o
++OBJS-$(CONFIG_FTPS_PROTOCOL)             += ftp.o urldecode.o
+ OBJS-$(CONFIG_GOPHER_PROTOCOL)           += gopher.o
+ OBJS-$(CONFIG_GOPHERS_PROTOCOL)          += gopher.o
+ OBJS-$(CONFIG_HLS_PROTOCOL)              += hlsproto.o
+--- a/libavformat/ftp.c
++++ b/libavformat/ftp.c
+@@ -30,6 +30,21 @@
+ #include "urldecode.h"
+ #include "libavutil/opt.h"
+ #include "libavutil/bprint.h"
++#include "config_components.h"
++#if CONFIG_FTPS_PROTOCOL
++#include <errno.h>
++#include <fcntl.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <unistd.h>
++#include <openssl/bio.h>
++#include <openssl/err.h>
++#include <openssl/ssl.h>
++#include <openssl/x509v3.h>
++#include "network.h"
++#include "os_support.h"
++#include "libavutil/file_open.h"
++#endif
+ 
+ #define CONTROL_BUFFER_SIZE 1024
+ #define DIR_BUFFER_SIZE 4096
+@@ -50,7 +65,18 @@
+     MLSD
+ } FTPListingMethod;
+ 
++#if CONFIG_FTPS_PROTOCOL
++/** TLS on top of a connection that is already open */
+ typedef struct {
++    SSL *ssl;
++    BIO_METHOD *method;
++    URLContext *conn;
++    int eof;
++    int io_err;
++} FTPTLS;
++#endif
++
++typedef struct {
+     const AVClass *class;
+     URLContext *conn_control;                    /**< Control connection */
+     URLContext *conn_data;                       /**< Data connection, NULL when not connected */
+@@ -76,6 +102,11 @@
+     int utf8;
+     const char *option_user;                     /**< User to be used if none given in the URL */
+     const char *option_password;                 /**< Password to be used if none given in the URL */
++#if CONFIG_FTPS_PROTOCOL
++    int secure;                                  /**< ftps: explicit TLS for both connections (RFC 4217) */
++    FTPTLS *tls_control;
++    FTPTLS *tls_data;
++#endif
+ } FTPContext;
+ 
+ #define OFFSET(x) offsetof(FTPContext, x)
+@@ -99,6 +130,347 @@
+ 
+ static int ftp_close(URLContext *h);
+ 
++#if CONFIG_FTPS_PROTOCOL
++static const AVClass ftps_context_class = {
++    .class_name     = "ftps",
++    .item_name      = av_default_item_name,
++    .option         = options,
++    .version        = LIBAVUTIL_VERSION_INT,
++};
++
++static int ftps_bio_read(BIO *b, char *buf, int len)
++{
++    FTPTLS *t = BIO_get_data(b);
++    int ret = ffurl_read(t->conn, buf, len);
++
++    BIO_clear_retry_flags(b);
++    if (ret > 0)
++        return ret;
++    if (!ret || ret == AVERROR_EOF) {
++        t->eof = 1;
++        return 0;
++    }
++    t->io_err = ret;
++    return -1;
++}
++
++static int ftps_bio_write(BIO *b, const char *buf, int len)
++{
++    FTPTLS *t = BIO_get_data(b);
++    int ret = ffurl_write(t->conn, buf, len);
++
++    BIO_clear_retry_flags(b);
++    if (ret >= 0)
++        return ret;
++    t->io_err = ret;
++    return -1;
++}
++
++static long ftps_bio_ctrl(BIO *b, int cmd, long num, void *ptr)
++{
++    FTPTLS *t = BIO_get_data(b);
++
++    if (cmd == BIO_CTRL_FLUSH)
++        return 1;
++    if (cmd == BIO_CTRL_EOF)
++        return t && t->eof;
++    return 0;
++}
++
++static int ftps_bio_create(BIO *b)
++{
++    BIO_set_init(b, 1);
++    return 1;
++}
++
++static void ftps_tls_free(FTPTLS **pt)
++{
++    FTPTLS *t = *pt;
++
++    if (!t)
++        return;
++    if (t->ssl) {
++        /* say goodbye; do not wait for the answer */
++        if (SSL_is_init_finished(t->ssl) && !t->io_err && !t->eof)
++            SSL_shutdown(t->ssl);
++        SSL_free(t->ssl);
++    }
++    BIO_meth_free(t->method);
++    ERR_clear_error();
++    av_freep(pt);
++}
++
++static int ftps_tls_error(FTPContext *s, FTPTLS *t, const char *what)
++{
++    unsigned long e;
++    char buf[256];
++
++    while ((e = ERR_get_error())) {
++        ERR_error_string_n(e, buf, sizeof(buf));
++        av_log(s, AV_LOG_ERROR, "%s: %s\n", what, buf);
++    }
++    return t->io_err ? t->io_err : AVERROR(EIO);
++}
++
++/* Does the handshake on conn. first: the control connection, if this is a
++ * data connection. Its session is offered again, many servers insist on that. */
++static int ftps_tls_start(FTPContext *s, FTPTLS **pt, URLContext *conn, FTPTLS *first)
++{
++    FTPTLS *t = av_mallocz(sizeof(*t));
++    SSL_CTX *ctx = NULL;
++    BIO *bio;
++    int ret = AVERROR(ENOMEM);
++
++    if (!t)
++        return ret;
++    t->conn = conn;
++    ERR_clear_error();
++
++    if (first) {
++        ctx = SSL_get_SSL_CTX(first->ssl);
++        SSL_CTX_up_ref(ctx);
++    } else {
++        const char *ca = "/etc/pki/tls/certs/ca-bundle.crt";
++        if (!(ctx = SSL_CTX_new(TLS_client_method())))
++            goto fail;
++        SSL_CTX_set_min_proto_version(ctx, TLS1_2_VERSION);
++        /* Servers often close without saying so. A cut off file is noticed by
++         * the status the server sends after each transfer. */
++        SSL_CTX_set_options(ctx, SSL_OP_IGNORE_UNEXPECTED_EOF);
++        /* The certificate is judged by ftps_check_certificate(). */
++        SSL_CTX_set_verify(ctx, SSL_VERIFY_NONE, NULL);
++        SSL_CTX_set_default_verify_paths(ctx);
++        if (!access(ca, R_OK))
++            SSL_CTX_load_verify_locations(ctx, ca, NULL);
++        ERR_clear_error();
++    }
++
++    if (!(t->ssl = SSL_new(ctx)) ||
++        !(t->method = BIO_meth_new(BIO_TYPE_SOURCE_SINK, "ftps")))
++        goto fail;
++    BIO_meth_set_read(t->method, ftps_bio_read);
++    BIO_meth_set_write(t->method, ftps_bio_write);
++    BIO_meth_set_ctrl(t->method, ftps_bio_ctrl);
++    BIO_meth_set_create(t->method, ftps_bio_create);
++    if (!(bio = BIO_new(t->method)))
++        goto fail;
++    BIO_set_data(bio, t);
++    SSL_set_bio(t->ssl, bio, bio);
++
++    if (!X509_VERIFY_PARAM_set1_ip_asc(SSL_get0_param(t->ssl), s->hostname)) {
++        ERR_clear_error();
++        if (!SSL_set1_host(t->ssl, s->hostname))
++            goto fail;
++        SSL_set_tlsext_host_name(t->ssl, s->hostname);
++    }
++    if (first) {
++        SSL_SESSION *session = SSL_get1_session(first->ssl);
++        if (session && SSL_SESSION_is_resumable(session))
++            SSL_set_session(t->ssl, session);
++        SSL_SESSION_free(session);
++    }
++
++    if (SSL_connect(t->ssl) != 1) {
++        ret = ftps_tls_error(s, t, "TLS handshake failed");
++        goto fail;
++    }
++    SSL_CTX_free(ctx);
++    *pt = t;
++    return 0;
++
++  fail:
++    SSL_CTX_free(ctx);
++    ftps_tls_free(&t);
++    return ret;
++}
++
++/* SHA-256 of the server's public key, as hex */
++static int ftps_key_hash(FTPTLS *t, char hex[65])
++{
++    X509 *cert = SSL_get1_peer_certificate(t->ssl);
++    unsigned char *der = NULL, md[EVP_MAX_MD_SIZE];
++    unsigned int n = 0;
++    int len, ok;
++
++    if (!cert)
++        return AVERROR(EKEYREJECTED);
++    len = i2d_X509_PUBKEY(X509_get_X509_PUBKEY(cert), &der);
++    ok  = len > 0 && EVP_Digest(der, len, md, &n, EVP_sha256(), NULL) && n == 32;
++    OPENSSL_free(der);
++    X509_free(cert);
++    if (!ok)
++        return AVERROR(EIO);
++    for (int i = 0; i < 32; i++)
++        snprintf(hex + 2 * i, 3, "%02x", md[i]);
++    return 0;
++}
++
++/* Is this the right server? Called before the login.
++ * A certificate of a known authority for this host name is fine. Others (most
++ * routers and NAS sign their own) are remembered in the file named by
++ * FLIMMER_KNOWN_CERTS when first seen: "host:port <hash of the key>", or "ca"
++ * for a certificate of an authority. The last line for a server counts. If it
++ * shows something worse or other later, it is refused with
++ * AVERROR(EKEYREJECTED). Without that file only the first kind is accepted. */
++static int ftps_check_certificate(FTPContext *s)
++{
++    const char *file = getenv("FLIMMER_KNOWN_CERTS");
++    const long verify = SSL_get_verify_result(s->tls_control->ssl);
++    char seen[65], known[65] = "", name[CONTROL_BUFFER_SIZE], line[CONTROL_BUFFER_SIZE + 80];
++    int ret, fd, len;
++    FILE *f;
++
++    if ((ret = ftps_key_hash(s->tls_control, seen)) < 0)
++        return ret;
++    if (verify == X509_V_OK)
++        av_strlcpy(seen, "ca", sizeof(seen));
++    if (!file || !*file) {
++        if (verify == X509_V_OK)
++            return 0;
++        av_log(s, AV_LOG_ERROR, "Certificate refused: %s\n", X509_verify_cert_error_string(verify));
++        return AVERROR(EKEYREJECTED);
++    }
++
++    len = snprintf(name, sizeof(name), "%s:%d ", s->hostname, s->server_control_port);
++    if (len >= sizeof(name))
++        return AVERROR(EINVAL);
++    av_strlcpy(line, name, sizeof(line));
++    for (int i = 0; i < len; i++)
++        name[i] = av_tolower(line[i]);
++
++    if ((f = fopen(file, "r"))) {
++        while (fgets(line, sizeof(line), f)) {
++            if (!strncmp(line, name, len)) {
++                line[strcspn(line, "\r\n")] = 0;
++                av_strlcpy(known, line + len, sizeof(known));
++            }
++        }
++        fclose(f);
++    } else if (errno != ENOENT) {
++        av_log(s, AV_LOG_ERROR, "Cannot read the known certificates\n");
++        return AVERROR(EIO);
++    }
++
++    if (!strcmp(known, seen))
++        return 0;
++    if (*known && verify != X509_V_OK) {
++        av_log(s, AV_LOG_ERROR, "The certificate of the server has changed.\n");
++        return AVERROR(EKEYREJECTED);
++    }
++
++    /* new, or now with a certificate of an authority */
++    len = snprintf(line, sizeof(line), "%s%s\n", name, seen);
++    fd  = avpriv_open(file, O_WRONLY | O_CREAT | O_APPEND, 0600);
++    ret = fd >= 0 && write(fd, line, len) == len ? 0 : AVERROR(EIO);
++    if (fd >= 0)
++        close(fd);
++    if (ret < 0)
++        av_log(s, AV_LOG_ERROR, "Cannot remember the certificate\n");
++    return ret;
++}
++
++/* The data connection has to end at the same server. */
++static int ftps_start_data(FTPContext *s)
++{
++    char control[65], data[65];
++    int ret;
++
++    if (!s->secure || s->tls_data)
++        return 0;
++    if ((ret = ftps_tls_start(s, &s->tls_data, s->conn_data, s->tls_control)) < 0)
++        return ret;
++    if ((ret = ftps_key_hash(s->tls_control, control)) < 0 ||
++        (ret = ftps_key_hash(s->tls_data, data)) < 0)
++        return ret;
++    if (strcmp(control, data)) {
++        av_log(s, AV_LOG_ERROR, "Data connection with another certificate\n");
++        return AVERROR(EKEYREJECTED);
++    }
++    return 0;
++}
++
++static int ftps_read(FTPContext *s, FTPTLS *t, uint8_t *buf, int size)
++{
++    int ret;
++
++    ERR_clear_error();
++    ret = SSL_read(t->ssl, buf, size);
++    if (ret > 0)
++        return ret;
++    if (SSL_get_error(t->ssl, ret) == SSL_ERROR_ZERO_RETURN) {
++        /* some servers wait for the answer before they report success */
++        if (!t->eof)
++            SSL_shutdown(t->ssl);
++        t->eof = 1;
++        return AVERROR_EOF;
++    }
++    return ftps_tls_error(s, t, "TLS read failed");
++}
++
++static int ftps_write(FTPContext *s, FTPTLS *t, const uint8_t *buf, int size)
++{
++    int ret;
++
++    ERR_clear_error();
++    ret = SSL_write(t->ssl, buf, size);
++    return ret > 0 ? ret : ftps_tls_error(s, t, "TLS write failed");
++}
++#endif
++
++static int ftp_control_read(FTPContext *s, uint8_t *buf, int size)
++{
++#if CONFIG_FTPS_PROTOCOL
++    if (s->tls_control)
++        return ftps_read(s, s->tls_control, buf, size);
++#endif
++    return ffurl_read(s->conn_control, buf, size);
++}
++
++static int ftp_control_write(FTPContext *s, const uint8_t *buf, int size)
++{
++#if CONFIG_FTPS_PROTOCOL
++    if (s->tls_control)
++        return ftps_write(s, s->tls_control, buf, size);
++#endif
++    return ffurl_write(s->conn_control, buf, size);
++}
++
++static int ftp_data_read(FTPContext *s, uint8_t *buf, int size)
++{
++#if CONFIG_FTPS_PROTOCOL
++    if (s->secure)
++        return s->tls_data ? ftps_read(s, s->tls_data, buf, size) : AVERROR(EIO);
++#endif
++    return ffurl_read(s->conn_data, buf, size);
++}
++
++static int ftp_data_write(FTPContext *s, const uint8_t *buf, int size)
++{
++#if CONFIG_FTPS_PROTOCOL
++    if (s->secure)
++        return s->tls_data ? ftps_write(s, s->tls_data, buf, size) : AVERROR(EIO);
++#endif
++    return ffurl_write(s->conn_data, buf, size);
++}
++
++static void ftp_close_data(FTPContext *s)
++{
++#if CONFIG_FTPS_PROTOCOL
++    ftps_tls_free(&s->tls_data);
++#endif
++    ffurl_closep(&s->conn_data);
++}
++
++static void ftp_close_control(FTPContext *s)
++{
++#if CONFIG_FTPS_PROTOCOL
++    ftps_tls_free(&s->tls_control);
++#endif
++    ffurl_closep(&s->conn_control);
++    /* nothing of the old connection may answer for the next one */
++    s->control_buf_ptr = s->control_buf_end = s->control_buffer;
++}
++
+ static int is_bad_string(const unsigned char *s)
+ {
+     while(*s) {
+@@ -113,7 +485,7 @@
+ {
+     int len;
+     if (s->control_buf_ptr >= s->control_buf_end) {
+-        len = ffurl_read(s->conn_control, s->control_buffer, CONTROL_BUFFER_SIZE);
++        len = ftp_control_read(s, s->control_buffer, CONTROL_BUFFER_SIZE);
+         if (len < 0) {
+             return len;
+         } else if (!len) {
+@@ -228,7 +600,7 @@
+     if (!s->conn_control)
+         return AVERROR(EIO);
+ 
+-    if ((err = ffurl_write(s->conn_control, command, strlen(command))) < 0)
++    if ((err = ftp_control_write(s, command, strlen(command))) < 0)
+         return err;
+     if (!err)
+         return -1;
+@@ -242,14 +614,14 @@
+ 
+ static void ftp_close_data_connection(FTPContext *s)
+ {
+-    ffurl_closep(&s->conn_data);
++    ftp_close_data(s);
+     s->state = DISCONNECTED;
+ }
+ 
+ static void ftp_close_both_connections(FTPContext *s)
+ {
+-    ffurl_closep(&s->conn_control);
+     ftp_close_data_connection(s);
++    ftp_close_control(s);
+ }
+ 
+ static int ftp_auth(FTPContext *s)
+@@ -284,6 +656,42 @@
+     return 0;
+ }
+ 
++#if CONFIG_FTPS_PROTOCOL
++/* before the login: nothing secret goes over the line unencrypted */
++static int ftps_secure_control(FTPContext *s)
++{
++    static const int auth_codes[] = {234, 421, 431, 0};
++    int ret = ftp_send_command(s, "AUTH TLS\r\n", auth_codes, NULL);
++
++    if (ret != 234) {
++        av_log(s, AV_LOG_ERROR, "The server does not offer TLS\n");
++        return ret < 0 ? ret : AVERROR(EPROTONOSUPPORT);
++    }
++    /* whatever came unencrypted after the answer is not from the server */
++    s->control_buf_ptr = s->control_buf_end = s->control_buffer;
++    if ((ret = ftps_tls_start(s, &s->tls_control, s->conn_control, NULL)) < 0)
++        return ret;
++    return ftps_check_certificate(s);
++}
++
++/* after the login: the data connections, too */
++static int ftps_secure_data(FTPContext *s)
++{
++    static const int ok_codes[] = {200, 421, 0};
++    int ret;
++
++    if ((ret = ftp_send_command(s, "PBSZ 0\r\n", ok_codes, NULL)) < 0)
++        return ret;
++    if ((ret = ftp_send_command(s, "PROT P\r\n", ok_codes, NULL)) < 0)
++        return ret;
++    if (ret != 200) {
++        av_log(s, AV_LOG_ERROR, "The server does not encrypt files\n");
++        return AVERROR(EPROTONOSUPPORT);
++    }
++    return 0;
++}
++#endif
++
+ static int ftp_passive_mode_epsv(FTPContext *s)
+ {
+     char *res = NULL, *start = NULL, *end = NULL;
+@@ -447,6 +855,10 @@
+     if (resp_code != 125 && resp_code != 150)
+         return AVERROR(EIO);
+ 
++#if CONFIG_FTPS_PROTOCOL
++    if ((ret = ftps_start_data(s)) < 0)
++        return ret;
++#endif
+     s->state = DOWNLOADING;
+ 
+     return 0;
+@@ -466,6 +878,10 @@
+     if (resp_code != 125 && resp_code != 150)
+         return AVERROR(EIO);
+ 
++#if CONFIG_FTPS_PROTOCOL
++    if ((ret = ftps_start_data(s)) < 0)
++        return ret;
++#endif
+     s->state = UPLOADING;
+ 
+     return 0;
+@@ -518,7 +934,11 @@
+     if (resp_code != 150 && resp_code != 125)
+         return AVERROR(ENOSYS);
+     s->listing_method = MLSD;
++#if CONFIG_FTPS_PROTOCOL
++    return ftps_start_data(s);
++#else
+     return 0;
++#endif
+ }
+ 
+ static int ftp_list_nlst(FTPContext *s)
+@@ -526,6 +946,18 @@
+     static const char *command = "NLST\r\n";
+     static const int nlst_codes[] = {226, 425, 426, 451, 450, 550, 0};
+ 
++#if CONFIG_FTPS_PROTOCOL
++    if (s->secure) {
++        /* the server waits for the handshake before it says 226 */
++        static const int start_codes[] = {150, 125, 425, 426, 451, 450, 550, 0};
++        int ret = ftp_send_command(s, command, start_codes, NULL);
++
++        if (ret != 150 && ret != 125)
++            return ret < 0 ? ret : AVERROR(ENOSYS);
++        s->listing_method = NLST;
++        return ftps_start_data(s);
++    }
++#endif
+     if (ftp_send_command(s, command, nlst_codes, NULL) != 226)
+         return AVERROR(ENOSYS);
+     s->listing_method = NLST;
+@@ -537,7 +969,7 @@
+     int ret;
+     s->state = LISTING_DIR;
+ 
+-    if ((ret = ftp_list_mlsd(s)) < 0)
++    if ((ret = ftp_list_mlsd(s)) == AVERROR(ENOSYS))
+         ret = ftp_list_nlst(s);
+ 
+     return ret;
+@@ -606,11 +1038,26 @@
+         }
+         av_free(response);
+ 
++#if CONFIG_FTPS_PROTOCOL
++        if (s->secure && (err = ftps_secure_control(s)) < 0) {
++            /* a later try must not log in on this connection */
++            ftp_close_control(s);
++            return err;
++        }
++#endif
++
+         if ((err = ftp_auth(s)) < 0) {
+             av_log(h, AV_LOG_ERROR, "FTP authentication failed\n");
+             return err;
+         }
+ 
++#if CONFIG_FTPS_PROTOCOL
++        if (s->secure && (err = ftps_secure_data(s)) < 0) {
++            ftp_close_control(s);
++            return err;
++        }
++#endif
++
+         if ((err = ftp_type(s)) < 0) {
+             av_log(h, AV_LOG_ERROR, "Set content type failed\n");
+             return err;
+@@ -623,7 +1070,7 @@
+ 
+ static int ftp_connect_data_connection(URLContext *h)
+ {
+-    int err;
++    int err, flags = h->flags;
+     char buf[CONTROL_BUFFER_SIZE];
+     AVDictionary *opts = NULL;
+     FTPContext *s = h->priv_data;
+@@ -637,10 +1084,23 @@
+         }
+         /* Open data connection */
+         ff_url_join(buf, sizeof(buf), "tcp", NULL, s->hostname, s->server_data_port, NULL);
++#if CONFIG_FTPS_PROTOCOL
++        if (s->secure) {
++            /* to the address that answered, not to another one of that name */
++            struct sockaddr_storage peer;
++            socklen_t len = sizeof(peer);
++            char ip[128];
++            int fd = ffurl_get_file_handle(s->conn_control);
++            if (fd >= 0 && !getpeername(fd, (struct sockaddr *)&peer, &len) &&
++                !getnameinfo((struct sockaddr *)&peer, len, ip, sizeof(ip), NULL, 0, NI_NUMERICHOST))
++                ff_url_join(buf, sizeof(buf), "tcp", NULL, ip, s->server_data_port, NULL);
++            flags = AVIO_FLAG_READ_WRITE; /* TLS always does both */
++        }
++#endif
+         if (s->rw_timeout != -1) {
+             av_dict_set_int(&opts, "timeout", s->rw_timeout, 0);
+         } /* if option is not given, don't pass it and let tcp use its own default */
+-        err = ffurl_open_whitelist(&s->conn_data, buf, h->flags,
++        err = ffurl_open_whitelist(&s->conn_data, buf, flags,
+                                    &h->interrupt_callback, &opts,
+                                    h->protocol_whitelist, h->protocol_blacklist, h);
+         av_dict_free(&opts);
+@@ -682,7 +1142,7 @@
+         ftp_close_data_connection(s);
+         if (ftp_status(s, NULL, abor_codes) < 225) {
+             /* wu-ftpd also closes control connection after data connection closing */
+-            ffurl_closep(&s->conn_control);
++            ftp_close_control(s);
+             if ((err = ftp_connect_control_connection(h)) < 0) {
+                 av_log(h, AV_LOG_ERROR, "Reconnect failed.\n");
+                 return err;
+@@ -706,6 +1166,9 @@
+     s->filesize = -1;
+     s->position = 0;
+     s->features = NULL;
++#if CONFIG_FTPS_PROTOCOL
++    s->secure = !strcmp(h->prot->name, "ftps");
++#endif
+ 
+     av_url_split(proto, sizeof(proto),
+                  credentials, sizeof(credentials),
+@@ -850,7 +1313,7 @@
+             return err;
+     }
+     if (s->conn_data && s->state == DOWNLOADING) {
+-        read = ffurl_read(s->conn_data, buf, size);
++        read = ftp_data_read(s, buf, size);
+         if (read >= 0) {
+             s->position += read;
+             s->filesize = FFMAX(s->filesize, s->position);
+@@ -904,7 +1367,7 @@
+             return err;
+     }
+     if (s->conn_data && s->state == UPLOADING) {
+-        written = ffurl_write(s->conn_data, buf, size);
++        written = ftp_data_write(s, buf, size);
+         if (written > 0) {
+             s->position += written;
+             s->filesize = FFMAX(s->filesize, s->position);
+@@ -978,8 +1441,8 @@
+     if (s->conn_data && s->state == LISTING_DIR)
+         return 0;
+   fail:
+-    ffurl_closep(&s->conn_control);
+-    ffurl_closep(&s->conn_data);
++    ftp_close_data(s);
++    ftp_close_control(s);
+     return ret;
+ }
+ 
+@@ -1069,7 +1532,7 @@
+             s->dir_buffer_offset = 0;
+             if (s->dir_buffer_size)
+                 memmove(s->dir_buffer, start, s->dir_buffer_size);
+-            ret = ffurl_read(s->conn_data, s->dir_buffer + s->dir_buffer_size, DIR_BUFFER_SIZE - (s->dir_buffer_size + 1));
++            ret = ftp_data_read(s, s->dir_buffer + s->dir_buffer_size, DIR_BUFFER_SIZE - (s->dir_buffer_size + 1));
+             if (ret < 0 && ret != AVERROR_EOF)
+                 return ret;
+             if (ret <= 0) {
+@@ -1104,8 +1567,8 @@
+ {
+     FTPContext *s = h->priv_data;
+     av_freep(&s->dir_buffer);
+-    ffurl_closep(&s->conn_control);
+-    ffurl_closep(&s->conn_data);
++    ftp_close_data(s);
++    ftp_close_control(s);
+     return 0;
+ }
+ 
+@@ -1211,3 +1674,25 @@
+     .flags               = URL_PROTOCOL_FLAG_NETWORK,
+     .default_whitelist   = "tcp",
+ };
++
++#if CONFIG_FTPS_PROTOCOL
++const URLProtocol ff_ftps_protocol = {
++    .name                = "ftps",
++    .url_open            = ftp_open,
++    .url_read            = ftp_read,
++    .url_write           = ftp_write,
++    .url_seek            = ftp_seek,
++    .url_close           = ftp_close,
++    .url_get_file_handle = ftp_get_file_handle,
++    .url_shutdown        = ftp_shutdown,
++    .priv_data_size      = sizeof(FTPContext),
++    .priv_data_class     = &ftps_context_class,
++    .url_open_dir        = ftp_open_dir,
++    .url_read_dir        = ftp_read_dir,
++    .url_close_dir       = ftp_close_dir,
++    .url_delete          = ftp_delete,
++    .url_move            = ftp_move,
++    .flags               = URL_PROTOCOL_FLAG_NETWORK,
++    .default_whitelist   = "tcp",
++};
++#endif
+--- a/libavformat/protocols.c
++++ b/libavformat/protocols.c
+@@ -36,6 +36,7 @@
+ extern const URLProtocol ff_ffrtmphttp_protocol;
+ extern const URLProtocol ff_file_protocol;
+ extern const URLProtocol ff_ftp_protocol;
++extern const URLProtocol ff_ftps_protocol;
+ extern const URLProtocol ff_gopher_protocol;
+ extern const URLProtocol ff_gophers_protocol;
+ extern const URLProtocol ff_hls_protocol;

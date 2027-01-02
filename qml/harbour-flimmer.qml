@@ -302,7 +302,7 @@ ApplicationWindow {
                            playlist: playlist && playlist.length ? playlist : folderPlaylist(url),
                            subtitleMap: subtitles || {},
                            titles: titles,
-                           findFolder: !(playlist && playlist.length) && /^(s?ftp|smb|davs?):/.test(url)
+                           findFolder: !(playlist && playlist.length) && /^(ftps?|sftp|smb|davs?):/.test(url)
                        })
     }
 

@@ -20,7 +20,7 @@ extern "C" {
 
 namespace {
 
-// Remote URLs are handled as plain strings: FFmpeg's ftp/sftp protocols take
+// Remote URLs are handled as plain strings: FFmpeg's ftp(s)/sftp protocols take
 // the path verbatim (no percent decoding), so QUrl normalisation would break
 // names with spaces or '%'.
 struct UrlParts {
@@ -53,14 +53,22 @@ QString withTrailingSlash(const QString &s)
 }
 
 QString s_knownHosts;
+QString s_knownCertificates;
 
-// host as it is written in known_hosts: "host" or "[host]:port", lower case
-QByteArray knownHostsName(const QString &url)
+bool isFtps(const QString &url)
+{
+    return url.startsWith(QLatin1String("ftps://"), Qt::CaseInsensitive);
+}
+
+// The server as it is written in the files, lower case. known_hosts: "host" or
+// "[host]:port"; certificates: always "host:port", also for IPv6.
+QByteArray knownName(const QString &url)
 {
     const QString prefix = splitUrl(url).prefix;
     QString host = prefix.mid(prefix.indexOf(QLatin1String("://")) + 3);
     host = host.mid(host.lastIndexOf('@') + 1).toLower();
-    QString port = QStringLiteral("22");
+    const bool ftps = isFtps(url);
+    QString port = ftps ? QStringLiteral("21") : QStringLiteral("22");
     const int colon = host.lastIndexOf(':');
     if (host.startsWith('[')) {
         const int end = host.indexOf(']');
@@ -71,7 +79,9 @@ QByteArray knownHostsName(const QString &url)
         port = host.mid(colon + 1);
         host = host.left(colon);
     }
-    if (port != QLatin1String("22"))
+    if (ftps)
+        host += ':' + port;
+    else if (port != QLatin1String("22"))
         host = QStringLiteral("[%1]:%2").arg(host, port);
     return host.toUtf8();
 }
@@ -91,16 +101,19 @@ void sortEntries(QVector<MediaEntry> &entries)
 
 } // namespace
 
-void RemoteBrowser::setKnownHostsFile(const QString &path)
+void RemoteBrowser::setKnownServerFiles(const QString &hosts, const QString &certificates)
 {
-    s_knownHosts = path;
-    qputenv("FLIMMER_KNOWN_HOSTS", QFile::encodeName(path));
+    s_knownHosts = hosts;
+    s_knownCertificates = certificates;
+    qputenv("FLIMMER_KNOWN_HOSTS", QFile::encodeName(hosts));
+    qputenv("FLIMMER_KNOWN_CERTS", QFile::encodeName(certificates));
 }
 
 void RemoteBrowser::trustHostKey()
 {
-    const QByteArray host = knownHostsName(m_url);
-    QFile in(s_knownHosts);
+    const QByteArray host = knownName(m_url);
+    const QString file = isFtps(m_url) ? s_knownCertificates : s_knownHosts;
+    QFile in(file);
     if (in.open(QIODevice::ReadOnly)) {
         QByteArray rest;
         while (!in.atEnd()) {
@@ -109,7 +122,7 @@ void RemoteBrowser::trustHostKey()
                 rest += line;
         }
         in.close();
-        QSaveFile out(s_knownHosts);
+        QSaveFile out(file);
         if (out.open(QIODevice::WriteOnly)) {
             out.write(rest);
             out.commit();
@@ -337,7 +350,7 @@ RemoteBrowser::Listing RemoteBrowser::list(int generation, const QString &url)
     result.url = url;
 
     const QString scheme = url.left(url.indexOf(QLatin1String("://")));
-    if (scheme != QLatin1String("ftp") && scheme != QLatin1String("sftp")) {
+    if (scheme != QLatin1String("ftp") && scheme != QLatin1String("ftps") && scheme != QLatin1String("sftp")) {
         MediaListing other = scheme == QLatin1String("smb") ? SmbClient(url).list()
                            : scheme == QLatin1String("dlna") ? Dlna::list(url)
                            : Dav::list(url);
@@ -361,7 +374,7 @@ RemoteBrowser::Listing RemoteBrowser::list(int generation, const QString &url)
     }
 
     AVDictionary *opts = nullptr;
-    av_dict_set(&opts, "timeout", "15000000", 0);     // µs, ftp and sftp
+    av_dict_set(&opts, "timeout", "15000000", 0);     // µs, ftp(s) and sftp
     av_dict_set(&opts, "rw_timeout", "15000000", 0);  // µs, generic
 
     AVIODirContext *dir = nullptr;
@@ -371,7 +384,8 @@ RemoteBrowser::Listing RemoteBrowser::list(int generation, const QString &url)
         result.hostKeyChanged = ret == AVERROR(EKEYREJECTED);
         char buf[AV_ERROR_MAX_STRING_SIZE] = { 0 };
         av_strerror(ret, buf, sizeof(buf));
-        result.error = QString::fromUtf8(buf);
+        result.error = ret == AVERROR(EPROTONOSUPPORT) && scheme == QLatin1String("ftps")
+                ? tr("Der Server bietet keine Verschlüsselung (FTPS) an") : QString::fromUtf8(buf);
         return result;
     }
 
